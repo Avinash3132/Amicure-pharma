@@ -1,0 +1,85 @@
+<!-- Login Wireframe - 360px and 1024px views -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Amicure Pharma - Login Wireframes</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'IBM Plex Sans', sans-serif; padding: 20px; background: #F7F5E8; }
+    .view { margin-bottom: 40px; padding: 20px; border: 1px solid #D9D6BF; border-radius: 16px; background: #FFF; }
+    .view h3 { margin-bottom: 10px; color: #1B5E3B; }
+    .view-360 { max-width: 360px; margin: 0 auto; }
+    .view-1024 { max-width: 1024px; margin: 0 auto; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 14px; color: #22332B; margin-bottom: 4px; }
+    input[type="tel"], input[type="text"] { width: 100%; padding: 12px; border: 1px solid #D9D6BF; border-radius: 12px; font-size: 16px; }
+    button { width: 100%; padding: 14px; background: #1B5E3B; color: #FFF; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    button:disabled { background: #A8C6A2; }
+    .otp-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .otp-grid input { width: 100%; text-align: center; font-size: 24px; }
+    .resend { text-align: center; margin-top: 12px; color: #4E9A51; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h2>Amicure Pharma | Login Wireframes</h2>
+
+  <!-- 360px View -->
+  <div class="view view-360">
+    <h3>360px - Mobile (Primary)</h3>
+    <div style="padding: 24px;">
+      <div style="margin-bottom: 24px; text-align: center;">
+        <img src="/brand/logo.png" alt="Amicure Pharma" width="120" />
+      </div>
+      <div class="field">
+        <label for="phone">Mobile Number</label>
+        <input type="tel" id="phone" placeholder="+91 XXXXX XXXXX" />
+      </div>
+      <div class="field">
+        <label>OTP</label>
+        <div class="otp-grid">
+          <input maxlength="1" />
+          <input maxlength="1" />
+          <input maxlength="1" />
+          <input maxlength="1" />
+          <input maxlength="1" />
+          <input maxlength="1" />
+        </div>
+      </div>
+      <button>Verify OTP</button>
+      <div class="resend">Resend OTP (30s)</div>
+    </div>
+  </div>
+
+  <!-- 1024px View -->
+  <div class="view view-1024">
+    <h3>1024px - Tablet / Desktop</h3>
+    <div style="max-width: 400px; margin: 0 auto; padding: 32px;">
+      <div style="margin-bottom: 24px; text-align: center;">
+        <img src="/brand/logo.png" alt="Amicure Pharma" width="160" />
+      </div>
+      <div class="field">
+        <label for="phone">Mobile Number</label>
+        <input type="tel" id="phone" placeholder="+91 XXXXX XXXXX" />
+      </div>
+      <div class="field">
+        <label>OTP</label>
+        <div class="otp-grid">
+          <input maxlength="1" />
+          <input maxlength="1" />
+          <input maxlength="1" />
+          <input maxlength="1" />
+          <input maxlength="1" />
+          <input maxlength="1" />
+        </div>
+      </div>
+      <button>Verify OTP</button>
+      <div class="resend">Resend OTP (30s)</div>
+    </div>
+  </div>
+
+  <p style="text-align: center; color: #53665B; margin-top: 24px; font-size: 14px;">
+    Wireframes checked against Frontend Spec section 5.1 (Login screen)
+  </p>
+</body>
+</html>

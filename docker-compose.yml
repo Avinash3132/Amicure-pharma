@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # MongoDB replica set (single node for dev)
+  mongodb:
+    image: mongo:6.0
+    container_name: amicure-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=amicure
+      - MONGO_INITDB_ROOT_PASSWORD=amicure123
+    command: >
+      mongod
+      --replSet rs0
+      --bind_ip_all
+      --port 27017
+
+  # Redis for BullMQ jobs and caching
+  redis:
+    image: redis:7-alpine
+    container_name: amicure-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+
+  # MinIO for S3-compatible private storage (development)
+  minio:
+    image: minio/minio:latest
+    container_name: amicure-minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=amicure
+      - MINIO_ROOT_PASSWORD=amicure123456
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+
+volumes:
+  mongodb_data:
+  redis_data:
+  minio_data:
+
+networks:
+  default:
+    name: amicure-network
+    driver: bridge

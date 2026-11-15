@@ -1,0 +1,113 @@
+<!-- Medicine Detail Wireframe - 360px and 1024px views -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Amicure Pharma - Medicine Detail</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'IBM Plex Sans', sans-serif; padding: 20px; background: #F7F5E8; }
+    .view { margin-bottom: 40px; padding: 20px; border: 1px solid #D9D6BF; border-radius: 16px; background: #FFF; }
+    .view h3 { margin-bottom: 10px; color: #1B5E3B; }
+    .view-360 { max-width: 360px; margin: 0 auto; }
+    .view-1024 { max-width: 1024px; margin: 0 auto; }
+    .back-btn { text-decoration: none; color: #1B5E3B; font-size: 14px; margin-bottom: 16px; display: block; }
+    .medicine-image { width: 100%; height: 200px; background: #A8C6A2; border-radius: 12px; margin-bottom: 16px; }
+    .medicine-name { font-size: 24px; font-weight: 600; color: #22332B; margin-bottom: 8px; }
+    .medicine-meta { font-size: 14px; color: #53665B; margin-bottom: 4px; }
+    .rx-badge { display: inline-block; background: #B3261E; color: #FFF; padding: 4px 8px; border-radius: 8px; font-size: 12px; margin: 4px 0; }
+    .ddi-flag { display: inline-block; background: #8A5A00; color: #FFF; padding: 4px 8px; border-radius: 8px; font-size: 12px; margin: 4px 0; margin-left: 8px; }
+    .section-title { font-weight: 600; color: #22332B; margin: 16px 0 8px; }
+    .compose-list { list-style: none; }
+    .compose-list li { padding: 4px 0; font-size: 14px; color: #53665B; }
+    .price-box { background: #F7F5E8; padding: 16px; border-radius: 12px; margin: 16px 0; }
+    .price-label { font-size: 12px; color: #53665B; text-transform: uppercase; }
+    .price-value { font-size: 20px; font-weight: 600; color: #1B5E3B; }
+    .nearby-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .pharmacy-card { border: 1px solid #D9D6BF; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .pharmacy-name { font-weight: 600; }
+    .pharmacy-meta { font-size: 14px; color: #53665B; }
+    .pharmacy-distance { color: #1B5E3B; font-weight: 600; }
+    .add-to-cart { width: 100%; padding: 16px; background: #1B5E3B; color: #FFF; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; margin-top: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Amicure Pharma | Medicine Detail</h2>
+
+  <!-- 360px View -->
+  <div class="view view-360">
+    <h3>360px - Mobile Detail</h3>
+    <a href="#" class="back-btn">← Back to search</a>
+    <div class="medicine-image"></div>
+    <div class="medicine-name">Paracetamol 500mg</div>
+    <div class="medicine-meta">Generic name: Paracetamol</div>
+    <div class="medicine-meta">Manufacturer: Cipla Ltd.</div>
+    <span class="rx-badge">Rx Required</span><span class="ddi-flag">DDI Coverage: 2,000 SKUs</span>
+    <div class="section-title">Composition</div>
+    <ul class="compose-list">
+      <li>Paracetamol 500mg</li>
+    </ul>
+    <div class="price-box">
+      <div class="price-label">Your Price</div>
+      <div class="price-value">₹20.00</div>
+      <div class="price-label">MRP</div>
+      <div class="price-value">₹25.00</div>
+    </div>
+    <div class="section-title">Nearby Pharmacies</div>
+    <div class="pharmacy-card">
+      <div class="pharmacy-name">Apollo Pharmacy</div>
+      <div class="pharmacy-meta">400001, 2.3 km away</div>
+      <div class="pharmacy-distance">In stock - ₹20.00</div>
+    </div>
+    <div class="pharmacy-card">
+      <div class="pharmacy-name">City Medical</div>
+      <div class="pharmacy-meta">400001, 1.5 km away</div>
+      <div class="pharmacy-distance">In stock - ₹20.00</div>
+    </div>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+
+  <!-- 1024px View -->
+  <div class="view view-1024">
+    <h3>1024px - Tablet/Desktop Detail</h3>
+    <div style="display: flex; gap: 24px;">
+      <div style="flex: 1;">
+        <a href="#" class="back-btn">← Back to search</a>
+        <div class="medicine-image"></div>
+    <div class="medicine-name">Paracetamol 500mg</div>
+    <div class="medicine-meta">Generic name: Paracetamol</div>
+    <div class="medicine-meta">Manufacturer: Cipla Ltd.</div>
+    <span class="rx-badge">Rx Required</span><span class="ddi-flag">DDI Coverage: 2,000 SKUs</span>
+    <div class="section-title">Composition</div>
+    <ul class="compose-list">
+      <li>Paracetamol 500mg</li>
+    </ul>
+    <div class="price-box">
+      <div class="price-label">Your Price</div>
+      <div class="price-value">₹20.00</div>
+      <div class="price-label">MRP</div>
+      <div class="price-value">₹25.00</div>
+    </div>
+      </div>
+      <div style="flex: 1;">
+    <div class="section-title">Nearby Pharmacies</div>
+    <div class="pharmacy-card">
+      <div class="pharmacy-name">Apollo Pharmacy</div>
+      <div class="pharmacy-meta">400001, 2.3 km away</div>
+      <div class="pharmacy-distance">In stock - ₹20.00</div>
+    </div>
+    <div class="pharmacy-card">
+      <div class="pharmacy-name">City Medical</div>
+      <div class="pharmacy-meta">400001, 1.5 km away</div>
+      <div class="pharmacy-distance">In stock - ₹20.00</div>
+    </div>
+    <button class="add-to-cart">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <p style="text-align: center; color: #53665B; margin-top: 24px; font-size: 14px;">
+    Wireframes checked against Frontend Spec section 5.2 (Detail screen)
+  </p>
+</body>
+</html>

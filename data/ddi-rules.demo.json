@@ -1,0 +1,182 @@
+[
+  {
+    "medicineA": "med-007",
+    "medicineB": "med-008",
+    "medicineAName": "Warfarin 5mg Tablet",
+    "medicineBName": "Aspirin 75mg Tablet",
+    "severity": "severe",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Severe bleeding risk. Concurrent anticoagulants and antiplatelet salicylates markedly escalate systemic and gastrointestinal hemorrhage danger."
+  },
+  {
+    "medicineA": "med-007",
+    "medicineB": "med-009",
+    "medicineAName": "Warfarin 5mg Tablet",
+    "medicineBName": "Ibuprofen 400mg Tablet",
+    "severity": "severe",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Severe upper gastrointestinal ulceration and bleeding risk. NSAIDs displace warfarin and alter coagulation parameters."
+  },
+  {
+    "medicineA": "med-010",
+    "medicineB": "med-011",
+    "medicineAName": "Sildenafil 50mg Tablet",
+    "medicineBName": "Nitroglycerin 2.6mg Controlled Release",
+    "severity": "severe",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Severe, potentially fatal hypotension. PDE-5 inhibitors potentiate the hypotensive vasodilatory effects of nitrates; strictly contraindicated."
+  },
+  {
+    "medicineA": "med-009",
+    "medicineB": "med-013",
+    "medicineAName": "Ibuprofen 400mg Tablet",
+    "medicineBName": "Methotrexate 7.5mg Tablet",
+    "severity": "severe",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Severe methotrexate toxicity. NSAIDs decrease renal clearance and tubular secretion of methotrexate, elevating serum toxicity."
+  },
+  {
+    "medicineA": "med-014",
+    "medicineB": "med-015",
+    "medicineAName": "Tramadol 50mg Capsule",
+    "medicineBName": "Alprazolam 0.25mg Tablet",
+    "severity": "severe",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Severe CNS and respiratory depression. Concurrent opioid and benzodiazepine therapy carries profound sedation and respiratory arrest risk."
+  },
+  {
+    "medicineA": "med-032",
+    "medicineB": "med-033",
+    "medicineAName": "Digoxin 0.25mg Tablet",
+    "medicineBName": "Amiodarone 100mg Tablet",
+    "severity": "severe",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Severe cardiac digitalis toxicity. Amiodarone increases serum digoxin concentration up to 70-100% by P-gp inhibition."
+  },
+  {
+    "medicineA": "med-003",
+    "medicineB": "med-006",
+    "medicineAName": "Metformin 500mg Tablet",
+    "medicineBName": "Ciprofloxacin 500mg Tablet",
+    "severity": "moderate",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Moderate interaction. Fluoroquinolones may perturb blood glucose homeostasis, prompting hypo- or hyperglycemia in diabetic regimens."
+  },
+  {
+    "medicineA": "med-004",
+    "medicineB": "med-020",
+    "medicineAName": "Atorvastatin 10mg Tablet",
+    "medicineBName": "Clarithromycin 500mg Tablet",
+    "severity": "moderate",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Moderate interaction. Clarithromycin inhibits CYP3A4, elevating atorvastatin plasma concentrations and increasing risk of myopathy or rhabdomyolysis."
+  },
+  {
+    "medicineA": "med-005",
+    "medicineB": "med-012",
+    "medicineAName": "Omeprazole 20mg Capsule",
+    "medicineBName": "Clopidogrel 75mg Tablet",
+    "severity": "moderate",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Moderate interaction. Omeprazole competitively inhibits CYP2C19, dampening bioactivation and antiplatelet efficacy of clopidogrel."
+  },
+  {
+    "medicineA": "med-006",
+    "medicineB": "med-009",
+    "medicineAName": "Ciprofloxacin 500mg Tablet",
+    "medicineBName": "Ibuprofen 400mg Tablet",
+    "severity": "moderate",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Moderate interaction. Combined administration of fluoroquinolones and NSAIDs may potentiate CNS stimulation and lower seizure threshold."
+  },
+  {
+    "medicineA": "med-007",
+    "medicineB": "med-016",
+    "medicineAName": "Warfarin 5mg Tablet",
+    "medicineBName": "Fluconazole 150mg Tablet",
+    "severity": "moderate",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Moderate interaction. Fluconazole inhibits CYP2C9 metabolism of warfarin, elevating prothrombin time and bleeding tendency."
+  },
+  {
+    "medicineA": "med-018",
+    "medicineB": "med-021",
+    "medicineAName": "Losartan 50mg Tablet",
+    "medicineBName": "Spironolactone 25mg Tablet",
+    "severity": "moderate",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Moderate interaction. Additive potassium-sparing effect; concurrent therapy may induce dangerous hyperkalemia, requiring electrolyte monitoring."
+  },
+  {
+    "medicineA": "med-006",
+    "medicineB": "med-025",
+    "medicineAName": "Ciprofloxacin 500mg Tablet",
+    "medicineBName": "Glimepiride 2mg Tablet",
+    "severity": "moderate",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Moderate interaction. Fluoroquinolones can augment hypoglycemic potency of sulfonylureas, causing acute symptomatic hypoglycemia."
+  },
+  {
+    "medicineA": "med-034",
+    "medicineB": "med-035",
+    "medicineAName": "Levothyroxine 50mcg Tablet",
+    "medicineBName": "Ferrous Ascorbate + Folic Acid",
+    "severity": "moderate",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Moderate interaction. Ferrous salts form insoluble chelates with levothyroxine in the gut lumen, diminishing thyroid hormone absorption. Separate by 4 hours."
+  },
+  {
+    "medicineA": "med-001",
+    "medicineB": "med-003",
+    "medicineAName": "Paracetamol 500mg Tablet",
+    "medicineBName": "Metformin 500mg Tablet",
+    "severity": "mild",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Mild interaction. Routine concurrent use is safe; advise regular liver profile checks during prolonged therapeutic doses."
+  },
+  {
+    "medicineA": "med-022",
+    "medicineB": "med-023",
+    "medicineAName": "Pantoprazole 40mg Tablet",
+    "medicineBName": "Calcium 500mg + Vitamin D3",
+    "severity": "mild",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Mild interaction. Suppression of gastric acid by proton pump inhibitors modestly reduces dissolution and absorption of calcium carbonate salts."
+  },
+  {
+    "medicineA": "med-004",
+    "medicineB": "med-019",
+    "medicineAName": "Atorvastatin 10mg Tablet",
+    "medicineBName": "Amlodipine 5mg Tablet",
+    "severity": "mild",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Mild interaction. Synergistic cardiovascular therapy with minor elevation in statin area-under-the-curve; standard clinical monitoring suffices."
+  },
+  {
+    "medicineA": "med-002",
+    "medicineB": "med-024",
+    "medicineAName": "Amoxicillin 500mg Capsule",
+    "medicineBName": "Montelukast 10mg Tablet",
+    "severity": "mild",
+    "covered": true,
+    "source": "DEMO_DATA",
+    "note": "Mild interaction. No clinically significant pharmacokinetic collision; occasional mild gastrointestinal symptoms reported."
+  }
+]

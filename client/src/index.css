@@ -1,0 +1,649 @@
+/* Amicure Pharma — Global Stylesheet
+ * Design token system aligned with DECISIONS.md
+ * Tokens: background, surface, foreground, primary, secondary, accent,
+ *         muted-foreground, border, danger, warning
+ * Fonts:  IBM Plex Sans (UI), Bricolage Grotesque (headings)
+ * Radius: 16px cards, 12px buttons/inputs
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Design Tokens ────────────────────────────────────────────────────────── */
+
+@layer base {
+  :root {
+    /* Light mode — warm cream + forest green */
+    --background: 55 27% 95%; /* #F7F5E8 */
+    --surface: 0 0% 100%; /* #FFFFFF */
+    --foreground: 152 20% 17%; /* #22332B */
+    --card: 0 0% 100%;
+    --card-foreground: 152 20% 17%;
+
+    --primary: 152 54% 23%; /* #1B5E3B */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF */
+
+    --secondary: 123 33% 46%; /* #4E9A51 */
+    --secondary-foreground: 0 0% 100%;
+
+    --accent: 123 24% 71%; /* #A8C6A2 */
+    --accent-foreground: 152 20% 17%;
+
+    --muted: 55 20% 90%;
+    --muted-foreground: 152 11% 37%; /* #53665B */
+
+    --border: 46 20% 81%; /* #D9D6BF */
+    --input: 46 20% 81%;
+    --ring: 152 54% 23%;
+
+    --danger: 4 69% 40%; /* #B3261E */
+    --danger-foreground: 0 0% 100%;
+    --warning: 35 100% 27%; /* #8A5A00 */
+    --warning-foreground: 0 0% 100%;
+
+    /* Aura gradient colors for login background */
+    --aura-1: 152 54% 23%;
+    --aura-2: 123 33% 46%;
+    --aura-3: 123 24% 71%;
+    --aura-4: 55 40% 75%;
+  }
+
+  .dark {
+    /* Dark mode — deep forest */
+    --background: 152 38% 8%; /* #0E2418 */
+    --surface: 152 37% 15%; /* #16341F */
+    --foreground: 128 30% 93%; /* #EAF2EC */
+    --card: 152 37% 15%;
+    --card-foreground: 128 30% 93%;
+
+    --primary: 133 26% 62%; /* #7FB98A */
+    --primary-foreground: 152 38% 8%; /* #0E2418 */
+
+    --secondary: 133 22% 40%; /* #4E7A58 */
+    --secondary-foreground: 128 30% 93%;
+
+    --accent: 133 22% 40%; /* #4E7A58 */
+    --accent-foreground: 128 30% 93%;
+
+    --muted: 152 30% 18%;
+    --muted-foreground: 128 14% 69%; /* #A7BDAE */
+
+    --border: 152 29% 24%; /* #2B4C37 */
+    --input: 152 29% 24%;
+    --ring: 133 26% 62%;
+
+    --danger: 3 80% 77%; /* #F2A097 */
+    --danger-foreground: 152 38% 8%;
+    --warning: 43 76% 67%; /* #E8BE6A */
+    --warning-foreground: 152 38% 8%;
+
+    --aura-1: 152 38% 8%;
+    --aura-2: 152 37% 20%;
+    --aura-3: 133 26% 35%;
+    --aura-4: 133 22% 50%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  #console-main-content,
+  #console-main-content > * {
+    min-width: 0;
+  }
+
+  #console-main-content .overflow-x-auto {
+    max-width: 100%;
+    overscroll-behavior-x: contain;
+    scrollbar-color: hsl(152 38% 42% / 0.65) hsl(var(--muted));
+    scrollbar-width: thin;
+  }
+
+  #console-main-content .overflow-x-auto > table {
+    min-width: 36rem;
+  }
+
+  .dark #console-main-content .overflow-x-auto {
+    scrollbar-color: hsl(133 26% 54% / 0.75) hsl(var(--muted));
+  }
+
+  .customer-scroll-area {
+    overscroll-behavior-y: contain;
+    scrollbar-color: hsl(152 38% 42% / 0.78) hsl(55 20% 90%);
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+
+  .customer-scroll-area::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  .customer-scroll-area::-webkit-scrollbar-track {
+    background: hsl(55 20% 90%);
+  }
+
+  .customer-scroll-area::-webkit-scrollbar-thumb {
+    border: 2px solid hsl(55 20% 90%);
+    border-radius: 9999px;
+    background: linear-gradient(180deg, hsl(133 33% 49%), hsl(152 54% 29%));
+  }
+
+  .customer-scroll-area::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, hsl(133 38% 40%), hsl(152 60% 23%));
+  }
+
+  .dark .customer-scroll-area {
+    scrollbar-color: hsl(133 26% 54% / 0.8) hsl(152 30% 12%);
+  }
+
+  .dark .customer-scroll-area::-webkit-scrollbar-track {
+    background: hsl(152 30% 12%);
+  }
+
+  .dark .customer-scroll-area::-webkit-scrollbar-thumb {
+    border-color: hsl(152 30% 12%);
+    background: linear-gradient(180deg, hsl(133 26% 62%), hsl(152 40% 38%));
+  }
+
+  .dark .customer-scroll-area::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, hsl(133 32% 72%), hsl(152 44% 46%));
+  }
+
+  /* Tabular numerals for prices and quantities */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Heading font */
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+
+  /* Focus rings */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ─── Components ─────────────────────────────────────────────────────────── */
+
+@layer components {
+  /* Theme-aware login surface and readable controls in both color modes. */
+  .login-shell {
+    isolation: isolate;
+    background:
+      radial-gradient(
+        ellipse at 12% 8%,
+        hsl(var(--primary) / 0.12),
+        transparent 42%
+      ),
+      radial-gradient(
+        ellipse at 92% 90%,
+        hsl(var(--secondary) / 0.1),
+        transparent 38%
+      ),
+      hsl(var(--background));
+  }
+
+  .login-aura-base {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--background)),
+      hsl(var(--surface)) 56%,
+      hsl(var(--muted))
+    );
+  }
+
+  .login-panel {
+    background: hsl(var(--surface) / 0.88);
+    border-color: hsl(var(--border) / 0.9);
+    box-shadow: 0 28px 70px -32px hsl(var(--foreground) / 0.24);
+  }
+
+  .login-shell .text-white {
+    color: hsl(var(--foreground));
+  }
+
+  .login-shell [class*="text-white/"] {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+
+  .login-shell [class*="bg-white/"] {
+    background-color: hsl(var(--muted) / 0.65) !important;
+  }
+
+  .login-shell [class*="border-white/"] {
+    border-color: hsl(var(--border) / 0.9) !important;
+  }
+
+  .login-shell .text-red-400 {
+    color: hsl(var(--danger));
+  }
+
+  .login-shell .text-emerald-400 {
+    color: hsl(var(--primary));
+  }
+
+  .login-shell input::placeholder {
+    color: hsl(var(--muted-foreground) / 0.8);
+    opacity: 1;
+  }
+
+  /* Glass card */
+  .glass-card {
+    @apply bg-surface/80 backdrop-blur-xl border border-border/50 rounded-card shadow-lg;
+  }
+
+  /* Primary button */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-button px-5 py-3
+           bg-primary text-primary-foreground font-semibold text-sm
+           hover:opacity-90 active:scale-[0.98]
+           transition-all duration-150 ease-out
+           focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
+  }
+
+  /* Secondary button */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-button px-5 py-3
+           bg-secondary/10 text-primary font-semibold text-sm border border-secondary/30
+           hover:bg-secondary/20 active:scale-[0.98]
+           transition-all duration-150 ease-out
+           focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
+  }
+
+  /* Ghost button */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-button px-4 py-2
+           text-muted-foreground font-medium text-sm
+           hover:bg-muted hover:text-foreground active:scale-[0.98]
+           transition-all duration-150 ease-out;
+  }
+
+  /* Input field */
+  .input-base {
+    @apply w-full rounded-input px-4 py-3 text-sm
+           bg-surface border border-input text-foreground placeholder:text-muted-foreground
+           focus:border-primary focus:ring-2 focus:ring-primary/20
+           transition-all duration-150 outline-none
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Card */
+  .card {
+    @apply bg-card text-card-foreground rounded-card border border-border shadow-sm;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  /* Rx badge */
+  .badge-rx {
+    @apply badge bg-warning/15 text-warning border border-warning/30;
+  }
+
+  /* Danger badge */
+  .badge-danger {
+    @apply badge bg-danger/10 text-danger border border-danger/20;
+  }
+
+  /* Success badge */
+  .badge-success {
+    @apply badge bg-primary/10 text-primary border border-primary/20;
+  }
+
+  /* Skeleton shimmer */
+  .skeleton {
+    @apply bg-muted rounded-md animate-shimmer;
+    background-image: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 0%,
+      hsl(var(--muted-foreground) / 0.15) 50%,
+      hsl(var(--muted)) 100%
+    );
+    background-size: 200% 100%;
+  }
+
+  /* Aura gradient background */
+  .aura-bg {
+    @apply relative overflow-hidden;
+    background: hsl(var(--background));
+  }
+
+  .aura-blob {
+    @apply absolute rounded-full blur-3xl opacity-50 pointer-events-none;
+    mix-blend-mode: multiply;
+  }
+
+  .dark .aura-blob {
+    mix-blend-mode: screen;
+    @apply opacity-30;
+  }
+
+  /* ── Amicure merged hero (gradient bars + aura blobs + grain) ─────────── */
+
+  /* Panel background — warm cream-forest in light, deep-forest in dark */
+  .hero-panel {
+    background:
+      radial-gradient(
+        ellipse 85% 70% at 50% -10%,
+        hsl(123 42% 82% / 0.78),
+        transparent 68%
+      ),
+      linear-gradient(
+        145deg,
+        hsl(55 34% 98%) 0%,
+        hsl(120 32% 93%) 48%,
+        hsl(142 30% 88%) 100%
+      );
+    box-shadow:
+      0 28px 72px -28px hsl(152 54% 23% / 0.34),
+      inset 0 1px 0 hsl(0 0% 100% / 0.82);
+  }
+  .dark .hero-panel {
+    background:
+      radial-gradient(
+        ellipse 85% 70% at 50% -10%,
+        hsl(133 30% 28% / 0.55),
+        transparent 68%
+      ),
+      linear-gradient(
+        165deg,
+        hsl(152 38% 8%) 0%,
+        hsl(152 37% 12%) 52%,
+        hsl(152 40% 6%) 100%
+      );
+    box-shadow:
+      0 30px 70px -30px hsl(0 0% 0% / 0.7),
+      inset 0 1px 0 hsl(0 0% 100% / 0.06);
+  }
+
+  /* Readability scrim behind the centered copy */
+  .hero-scrim {
+    background: radial-gradient(
+      ellipse 78% 62% at 50% 44%,
+      hsl(55 30% 98% / 0.78),
+      hsl(55 30% 98% / 0.24) 62%,
+      transparent 82%
+    );
+  }
+  .dark .hero-scrim {
+    background: radial-gradient(
+      ellipse 78% 62% at 50% 44%,
+      hsl(152 38% 8% / 0.74),
+      hsl(152 38% 8% / 0.26) 62%,
+      transparent 82%
+    );
+  }
+
+  /* Pulsing bars — colour set flips with the theme */
+  .hero-bar {
+    background: linear-gradient(
+      to top,
+      var(--bar-from),
+      var(--bar-mid) 52%,
+      transparent 86%
+    );
+  }
+  .hero-bar--a {
+    --bar-from: hsl(152 54% 23% / 0.8);
+    --bar-mid: hsl(123 33% 46% / 0.42);
+  }
+  .hero-bar--b {
+    --bar-from: hsl(123 33% 38% / 0.66);
+    --bar-mid: hsl(133 26% 62% / 0.26);
+  }
+  .dark .hero-bar--a {
+    --bar-from: hsl(133 26% 62% / 0.92);
+    --bar-mid: hsl(123 33% 52% / 0.48);
+  }
+  .dark .hero-bar--b {
+    --bar-from: hsl(152 54% 42% / 0.88);
+    --bar-mid: hsl(133 22% 40% / 0.4);
+  }
+
+  .hero-bars-glow {
+    background: linear-gradient(to top, hsl(123 33% 46% / 0.2), transparent);
+  }
+  .dark .hero-bars-glow {
+    background: linear-gradient(to top, hsl(133 26% 62% / 0.22), transparent);
+  }
+
+  /* Aura blobs — the "hero-2" atmosphere, tuned to the pharma palette */
+  .hero-aura {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(72px);
+    will-change: transform, opacity;
+  }
+  .hero-aura--1 {
+    width: 42rem;
+    height: 26rem;
+    top: -9rem;
+    left: -9rem;
+    background: hsl(123 40% 52% / 0.35);
+    animation: hero-aura-pulse 9s ease-in-out infinite;
+  }
+  .hero-aura--2 {
+    width: 36rem;
+    height: 24rem;
+    right: -8rem;
+    bottom: -10rem;
+    background: hsl(152 54% 30% / 0.3);
+    animation: hero-aura-pulse 12s ease-in-out 1.5s infinite;
+  }
+  .hero-aura--3 {
+    width: 30rem;
+    height: 20rem;
+    left: 32%;
+    top: 26%;
+    background: hsl(45 80% 62% / 0.28);
+    animation: hero-aura-pulse 14s ease-in-out 3s infinite;
+  }
+  .dark .hero-aura--1 {
+    background: hsl(133 26% 42% / 0.42);
+  }
+  .dark .hero-aura--2 {
+    background: hsl(152 60% 20% / 0.6);
+  }
+  .dark .hero-aura--3 {
+    background: hsl(45 70% 45% / 0.16);
+  }
+
+  /* Film-grain noise overlay */
+  .hero-noise {
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .dark .hero-noise {
+    opacity: 0.06;
+  }
+
+  /* Gradient headline text */
+  .hero-headline-gradient {
+    background-image: linear-gradient(
+      100deg,
+      hsl(152 54% 26%),
+      hsl(123 40% 36%) 55%,
+      hsl(123 30% 50%)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .dark .hero-headline-gradient {
+    background-image: linear-gradient(
+      100deg,
+      hsl(133 30% 74%),
+      hsl(128 32% 90%) 55%,
+      hsl(123 33% 66%)
+    );
+  }
+
+  /* Glowing halo behind the logo disc */
+  .hero-logo-halo {
+    background: radial-gradient(
+      circle at 50% 45%,
+      hsl(123 45% 58% / 0.4),
+      transparent 68%
+    );
+  }
+  .dark .hero-logo-halo {
+    background: radial-gradient(
+      circle at 50% 45%,
+      hsl(133 45% 65% / 0.45),
+      transparent 68%
+    );
+  }
+
+  /* Logo float + theme-aware drop shadow */
+  .hero-logo-float {
+    animation: float-logo 6s ease-in-out infinite;
+  }
+
+  /* Brand Logo enhancement classes */
+  .brand-logo-img {
+    transition:
+      filter 0.3s ease,
+      transform 0.3s ease;
+    /* In light mode, keep the original dark green but make it crisp */
+    filter: contrast(1.1) brightness(1);
+  }
+
+  .dark .brand-logo-img {
+    /* In dark mode, make the logo white */
+    filter: brightness(0) invert(1);
+  }
+
+  .brand-mark-img {
+    filter: drop-shadow(0 3px 8px hsl(152 54% 23% / 0.25));
+    transition: filter 0.3s ease;
+  }
+  .dark .brand-mark-img {
+    filter: brightness(0) invert(1)
+      drop-shadow(0 3px 12px hsl(133 45% 65% / 0.4));
+  }
+}
+
+/* ─── Gradient-bar hero keyframes ────────────────────────────────────────────
+ * Each bar pulses around its own height via the --bar-scale custom property.
+ * Global reduced-motion rule above already neutralises this animation. */
+@keyframes pulse-bar {
+  0%,
+  100% {
+    transform: scaleY(var(--bar-scale, 1));
+  }
+  50% {
+    transform: scaleY(calc(var(--bar-scale, 1) * 1.08));
+  }
+}
+
+/* Slow drift for the hero aura blobs */
+@keyframes hero-aura-pulse {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 0.75;
+  }
+  33% {
+    transform: scale(1.12) translate3d(-2%, 2%, 0);
+    opacity: 0.95;
+  }
+  66% {
+    transform: scale(0.94) translate3d(2%, -1%, 0);
+    opacity: 0.6;
+  }
+}
+
+/* Gentle float for the hero logo mark */
+@keyframes float-logo {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* ─── Utilities ──────────────────────────────────────────────────────────── */
+
+@layer utilities {
+  /* Safe area insets for mobile */
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* 44px min touch target */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+
+  /* OTP digit box */
+  .otp-digit {
+    @apply w-10 h-12 sm:w-12 sm:h-14 text-center text-xl font-semibold rounded-input
+           bg-surface border-2 border-input text-foreground
+           focus:border-primary focus:ring-2 focus:ring-primary/25
+           transition-all duration-150 outline-none caret-transparent
+           tabular-nums;
+  }
+
+  .otp-digit:not(:placeholder-shown) {
+    @apply border-primary/60 bg-primary/5;
+  }
+
+  .otp-digit.filled {
+    @apply border-primary animate-otp-pop;
+  }
+
+  .otp-digit.error {
+    @apply border-danger bg-danger/5 animate-bounce;
+  }
+
+  /* Page transition */
+  .page-enter {
+    @apply animate-fade-in;
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(
+      135deg,
+      hsl(var(--primary)),
+      hsl(var(--secondary))
+    );
+  }
+}

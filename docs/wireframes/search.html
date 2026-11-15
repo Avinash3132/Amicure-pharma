@@ -1,0 +1,121 @@
+<!-- Search Wireframe - 360px and 1024px views -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Amicure Pharma - Search</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'IBM Plex Sans', sans-serif; padding: 20px; background: #F7F5E8; }
+    .view { margin-bottom: 40px; padding: 20px; border: 1px solid #D9D6BF; border-radius: 16px; background: #FFF; }
+    .view h3 { margin-bottom: 10px; color: #1B5E3B; }
+    .view-360 { max-width: 360px; margin: 0 auto; }
+    .view-1024 { max-width: 1024px; margin: 0 auto; }
+    .search-bar { margin-bottom: 20px; }
+    .search-bar input { width: 100%; padding: 12px 16px; border: 1px solid #D9D6BF; border-radius: 12px; font-size: 16px; }
+    .filters { display: flex; gap: 8px; margin-bottom: 16px; }
+    .filter { padding: 6px 12px; border: 1px solid #A8C6A2; border-radius: 12px; background: #FFF; font-size: 14px; }
+    .filter.active { background: #1B5E3B; color: #FFF; }
+    .medicine-list { display: grid; gap: 16px; }
+    .medicine-card { display: flex; padding: 16px; border: 1px solid #D9D6BF; border-radius: 16px; background: #FFF; }
+    .medicine-image { width: 100px; height: 100px; background: #A8C6A2; border-radius: 8px; margin-right: 16px; }
+    .medicine-info { flex: 1; }
+    .medicine-name { font-weight: 600; margin-bottom: 4px; }
+    .medicine-meta { font-size: 14px; color: #53665B; margin-bottom: 4px; }
+    .medicine-price { font-weight: 600; color: #1B5E3B; }
+    .empty-state { text-align: center; padding: 40px; color: #53665B; }
+    .empty-state h3 { margin-bottom: 8px; }
+    .empty-state button { margin-top: 16px; padding: 12px 24px; background: #1B5E3B; color: #FFF; border: none; border-radius: 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Amicure Pharma | Search</h2>
+
+  <!-- 360px View -->
+  <div class="view view-360">
+    <h3>360px - Mobile Search</h3>
+    <div class="search-bar">
+      <input type="search" placeholder="Search medicines, brands, or generics..." />
+    </div>
+    <div class="filters">
+      <button class="filter active">All</button>
+      <button class="filter">Rx Only</button>
+      <button class="filter">Diabetes</button>
+      <button class="filter">Pain</button>
+    </div>
+    <div class="medicine-list">
+      <div class="medicine-card">
+        <div class="medicine-image"></div>
+        <div class="medicine-info">
+          <div class="medicine-name">Paracetamol 500mg</div>
+          <div class="medicine-meta">Cipla Ltd. | 10 tablets</div>
+          <div class="medicine-price">₹20.00</div>
+        </div>
+      </div>
+      <div class="medicine-card">
+        <div class="medicine-image"></div>
+        <div class="medicine-info">
+          <div class="medicine-name">Amoxicillin 500mg</div>
+          <div class="medicine-meta">Dr. Reddy's Labs | 6 capsules (Rx)</div>
+          <div class="medicine-price">₹38.00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1024px View -->
+  <div class="view view-1024">
+    <h3>1024px - Tablet/Desktop Search</h3>
+    <div class="search-bar">
+      <input type="search" placeholder="Search medicines, brands, or generics..." />
+    </div>
+    <div class="filters">
+      <button class="filter active">All</button>
+      <button class="filter">Rx Only</button>
+      <button class="filter">Diabetes</button>
+      <button class="filter">Pain</button>
+      <button class="filter">Heart</button>
+      <button class="filter">Cough</button>
+      <button class="filter">Vitamins</button>
+    </div>
+    <div class="medicine-list">
+      <div class="medicine-card">
+        <div class="medicine-image"></div>
+        <div class="medicine-info">
+          <div class="medicine-name">Paracetamol 500mg</div>
+          <div class="medicine-meta">Cipla Ltd. | 10 tablets</div>
+          <div class="medicine-price">₹20.00</div>
+        </div>
+      </div>
+      <div class="medicine-card">
+        <div class="medicine-image"></div>
+        <div class="medicine-info">
+          <div class="medicine-name">Amoxicillin 500mg</div>
+          <div class="medicine-meta">Dr. Reddy's Labs | 6 capsules (Rx)</div>
+          <div class="medicine-price">₹38.00</div>
+        </div>
+      </div>
+      <div class="medicine-card">
+        <div class="medicine-image"></div>
+        <div class="medicine-info">
+          <div class="medicine-name">Atorvastatin 10mg</div>
+          <div class="medicine-meta">Lupin Ltd. | 15 tablets (Rx)</div>
+          <div class="medicine-price">₹95.00</div>
+        </div>
+      </div>
+      <div class="medicine-card">
+        <div class="medicine-image"></div>
+        <div class="medicine-info">
+          <div class="medicine-name">Metformin 500mg</div>
+          <div class="medicine-meta">Sun Pharma | 10 tablets (Rx)</div>
+          <div class="medicine-price">₹25.00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p style="text-align: center; color: #53665B; margin-top: 24px; font-size: 14px;">
+    Wireframes checked against Frontend Spec section 5.2 (Catalog API)
+  </p>
+</body>
+</html>

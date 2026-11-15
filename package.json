@@ -1,0 +1,63 @@
+{
+  "name": "amicure-pharma",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Amicure Pharma - Hyperlocal pharmacy ordering platform for India",
+  "author": "Avina",
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=9.0.0"
+  },
+  "scripts": {
+    "lint": "npm run lint:client && npm run lint:server && npm run lint:shared",
+    "lint:client": "eslint client --ext .ts,.tsx",
+    "lint:server": "eslint server --ext .ts",
+    "lint:shared": "eslint shared --ext .ts",
+    "typecheck": "npm run typecheck:client && npm run typecheck:server && npm run typecheck:shared",
+    "typecheck:client": "tsc --project client/tsconfig.json --noEmit",
+    "typecheck:server": "tsc --project server/tsconfig.json --noEmit",
+    "typecheck:shared": "tsc --project shared/tsconfig.json --noEmit",
+    "test": "npm run test:client && npm run test:server && npm run test:shared",
+    "test:mongo": "tsx scripts/test-mongo.ts",
+    "test:concurrency": "tsx scripts/concurrency-load-test.ts",
+    "test:e2e": "vitest run server/src/modules/e2e/golden-path.test.ts",
+    "test:pentest": "vitest run server/src/modules/security/pentest.test.ts",
+    "seed": "tsx scripts/seed.ts",
+    "test:client": "vitest run client",
+    "test:server": "vitest run server",
+    "test:shared": "vitest run shared",
+    "build": "npm run build:client && npm run build:server && npm run build:shared",
+    "build:client": "npm --prefix client run build",
+    "build:server": "tsc --project server/tsconfig.json",
+    "build:shared": "tsc --project shared/tsconfig.json",
+    "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "tsx watch server/src/index.ts",
+    "start": "node server/dist/index.js",
+    "prepare": "husky install",
+    "check-brand": "./scripts/check-brand.sh"
+  },
+  "dependencies": {
+    "concurrently": "^8.2.0",
+    "husky": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.0.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-prettier": "^5.0.0",
+    "prettier": "^3.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0",
+    "vite": "^5.0.0",
+    "vitest": "^1.0.0"
+  },
+  "license": "MIT"
+}

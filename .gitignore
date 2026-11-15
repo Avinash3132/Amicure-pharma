@@ -1,0 +1,116 @@
+# ============================================================
+# Amicure Pharma – .gitignore
+# Monorepo: client (Vite/React) + server (Node/TS) + shared
+# ============================================================
+
+# ---------------------------
+# Dependencies
+# ---------------------------
+node_modules/
+**/node_modules/
+.pnp
+.pnp.js
+
+# ---------------------------
+# Environment & Secrets
+# ---------------------------
+.env
+.env.*
+!.env.example
+!.env.*.example
+**/. env
+**/.env
+**/.env.*
+!**/.env.example
+
+# ---------------------------
+# Internal / Private docs
+# ---------------------------
+AMICURE_PHARMA_BUILD_PROMPT.md
+README-Phase1.md
+
+# ---------------------------
+# Build Outputs
+# ---------------------------
+dist/
+**/dist/
+build/
+**/build/
+out/
+**/out/
+
+# ---------------------------
+# TypeScript build info
+# ---------------------------
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+# ---------------------------
+# Logs
+# ---------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ---------------------------
+# Cache & Temp
+# ---------------------------
+.cache/
+.turbo/
+.vite/
+.eslintcache
+*.swp
+*.swo
+*~
+
+# ---------------------------
+# OS generated files
+# ---------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# ---------------------------
+# IDE & Editor
+# ---------------------------
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ---------------------------
+# Test Coverage
+# ---------------------------
+coverage/
+**/coverage/
+.nyc_output/
+*.lcov
+
+# ---------------------------
+# Lock file backups
+# ---------------------------
+package-lock.json.bak
+yarn.lock.bak
+
+# ---------------------------
+# Docker local overrides
+# ---------------------------
+docker-compose.override.yml
+
+# ---------------------------
+# Miscellaneous
+# ---------------------------
+*.pem
+*.key
+*.cert
+*.p12
+*.pfx
+
