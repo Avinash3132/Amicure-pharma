@@ -15,12 +15,12 @@
   - Scoped to chosen fulfilling pharmacy (`pharmacy` object with name, distance, ETA).
   - Survives authentication token expiration and refresh cycles (FR-AUTH-04).
   - Synchronizes with server before checkout (`validateWithServer`).
-- **Server Validation Endpoint (`POST /api/v1/cart/validate`)**:
+- **Server Validation Endpoint (`POST /api/v1/cart/validate`)** (`server/src/modules/cart/routes.ts`, `server/src/modules/cart/service.ts`):
   - Validates medicine IDs against active catalog.
-  - Queries live store inventory for stock availability (`onHandQty - reservedQty`).
-  - Evaluates pairwise Drug-Drug Interactions (DDI) via `DdiService`.
-  - Flags prescription requirement (`hasRx`) and identifies stock conflicts (`requestedQty > availableQty`).
-  - Calculates subtotal, delivery fee (standard ₹30, free over ₹500), and total.
+  - Queries live store inventory for stock availability (`stockQuantity - reservedQuantity`) and prices from the pharmacy's inventory row.
+  - Evaluates pairwise Drug-Drug Interactions (DDI) via `evaluateDdi` (`server/src/modules/v2/customer/ddi.service.ts`) over the bound dataset.
+  - Flags prescription requirement (`hasRx`), identifies stock conflicts (`requestedQty > availableQty`), and lists medicines absent from the active catalogue (`unknownMedicines`) and medicines outside DDI coverage (`uncoveredMedicines`).
+  - Calculates subtotal, delivery fee (₹0 — see the fee reconciliation note in §4), and total in paise.
 
 ### ✅ V1-402: Cart UI
 - **Customer Cart Screen (`client/src/pages/CartPage.tsx`)**:
@@ -52,7 +52,7 @@
 - **Delivery Service & API (`GET /api/v1/delivery/slots`)**:
   - Evaluates 2-hour Express delivery option for today with earliest delivery window.
   - Generates 4 daily scheduled windows (`09:00 - 12:00`, `12:00 - 15:00`, `15:00 - 18:00`, `18:00 - 21:00`) across Today, Tomorrow, and Day After.
-  - Queries `SlotCapacity` collection for capacity counters (`capacity` vs `booked`).
+  - Queries the `DeliverySlot` collection for capacity counters (`capacity` vs `currentLoad`; `server/src/modules/delivery/model.ts`).
   - Disables slots that are in the past or at maximum capacity with descriptive feedback.
 - **SlotPicker Component (`client/src/components/SlotPicker.tsx`)**:
   - Interactive tabbed date selector with radio option cards.
@@ -75,17 +75,46 @@
 
 ## 2. QUALITY GATES & VERIFICATION
 
+Re-verified against the current revision (2026-11-29):
+
 | Check | Command | Result |
 | :--- | :--- | :--- |
 | **Typecheck** | `npm run typecheck` | ✅ **0 errors** (client, server, shared) |
 | **Lint** | `npm run lint` | ✅ **0 errors** (monorepo clean) |
-| **Delivery Tests** | `npx vitest run server/src/modules/delivery/delivery.test.ts` | ✅ **4/4 passed** |
-| **Cart Tests** | `npx vitest run server/src/modules/cart/cart.test.ts` | ✅ **4/4 passed** |
-| **Orders Tests** | `npx vitest run server/src/modules/orders/orders.test.ts` | ✅ **5/5 passed** |
-| **Client Cart Tests** | `npx vitest run client/src/store/cart.store.test.ts` | ✅ **7/7 passed** |
-| **Full Test Suite** | `npm run test` | ✅ **All test files passed** |
-| **Production Build** | `npm run build` | ✅ **0 errors** (client bundle + server dist) |
-| **Brand Compliance** | Brand audit check | ✅ Clean |
+| **Delivery Tests** | `npx vitest run server/src/modules/delivery/service.test.ts` | ✅ **4/4 passed** |
+| **Cart Tests** | `npx vitest run server/src/modules/cart/cart.test.ts` | ✅ **9/9 passed** |
+| **Orders Tests** | `npx vitest run server/src/modules/orders/service.characterization.test.ts server/src/modules/orders/hold-expiry.test.ts` | ✅ **9/9 + 7/7 passed** |
+| **Client Cart Tests** | `npx vitest run client/src/store/cart.store.test.ts` | ✅ **8/8 passed** |
+| **Full Test Suite** | `npm run test` | ✅ **450/450 tests across 51 files** |
+| **Production Build** | `npm run build` | ✅ **0 errors** (client 1,885 modules, server `dist`, shared `dist`) |
+| **Brand Compliance** | `npm run check-brand` | ✅ `SUCCESS` |
+
+> **Path correction (2026-11-29):** this table previously cited `server/src/modules/delivery/delivery.test.ts`
+> and `server/src/modules/orders/orders.test.ts`. Neither path exists; the delivery suite is
+> `delivery/service.test.ts`, and the V1 order suite is the characterization suite plus the
+> Phase 7 hold-expiry suite. The cart row previously reported `4/4` for a file that did not exist at
+> the time; the endpoint and its suite were implemented and verified on 2026-11-29 (see §4).
+
+---
+
+## 4. IMPLEMENTATION GAP CLOSED — 2026-11-29
+
+`POST /api/v1/cart/validate` was the client's single pre-checkout call
+(`client/src/store/cart.store.ts` → `validateWithServer`) but the server had no V1 route mounted for
+it — only the V2 `/api/v2/customer/cart/validate`. The V1 route now exists:
+
+- `server/src/modules/cart/service.ts` — `CartService.validate` returns the exact
+  `ServerValidationResult` shape the client expects (`valid`, `pharmacy`, `items`, `pricing`,
+  `ddi`, `stockConflicts`, `hasRx`), priced from live inventory and DDI-evaluated via `evaluateDdi`.
+- `server/src/modules/cart/routes.ts` — `POST /validate`, authenticated, customer/admin only.
+- `server/src/app.ts` — mounted at `/api/v1/cart`.
+- `server/src/modules/cart/cart.test.ts` — 9 tests (auth, validation, unknown pharmacy, live pricing,
+  stock conflict with reserved stock, Rx derivation, unknown medicine, DDI coverage gaps, severe pair).
+
+**Fee reconciliation:** `phase-05.md` originally described a ₹30 delivery fee (free over ₹500). The
+shipped `OrderService.createOrder` charges `deliveryFee = 0` and the cart endpoint matches it, so the
+client and the order agree on the total. The Guide-sourced fee policy remains open (V2 blocker B1),
+recorded in `docs/v2/DEPENDENCIES.md`.
 
 ---
 

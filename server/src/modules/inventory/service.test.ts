@@ -68,6 +68,31 @@ describe("InventoryService.updateInventoryItem", () => {
     expect(Inventory.findOne).not.toHaveBeenCalled();
   });
 
+  it("releases a reservation with a guard that makes a double release a no-op", async () => {
+    vi.mocked(Inventory.findOneAndUpdate).mockResolvedValue({ reservedQuantity: 2 } as never);
+
+    await service.releaseStock("pharmacy-id", "medicine-id", 3);
+
+    expect(Inventory.findOneAndUpdate).toHaveBeenCalledWith(
+      { pharmacyId: "pharmacy-id", medicineId: "medicine-id", reservedQuantity: { $gte: 3 } },
+      { $inc: { reservedQuantity: -3 } },
+      { new: true },
+    );
+  });
+
+  it("reports nothing released when the guard finds no matching reservation", async () => {
+    vi.mocked(Inventory.findOneAndUpdate).mockResolvedValue(null);
+
+    expect(await service.releaseStock("pharmacy-id", "medicine-id", 1)).toBeNull();
+  });
+
+  it("rejects a non-positive release before touching the database", async () => {
+    await expect(
+      service.releaseStock("pharmacy-id", "medicine-id", 0),
+    ).rejects.toMatchObject({ status: 400, code: "INVALID_QUANTITY" });
+    expect(Inventory.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
   it("does not delete inventory while any stock is reserved", async () => {
     vi.mocked(Inventory.findOneAndDelete).mockReturnValue(
       Promise.resolve(null) as never,

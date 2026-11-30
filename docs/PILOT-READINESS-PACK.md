@@ -31,13 +31,13 @@
 
 ## 3. Pilot Exit Metrics & Operational Thresholds
 
-The following metrics are tracked in real-time via [`AdminService.getPlatformKPIs`](file:///c:/Users/avina/OneDrive/Desktop/Projects/Amicure/server/src/modules/admin/service.ts) and displayed on the Admin Console Dashboard:
+The following metrics are tracked in real-time via [`AdminService.getPlatformKPIs`](file:///c:/Users/arshi/OneDrive/Desktop/Amicure-pharma/server/src/modules/admin/service.ts) and displayed on the Admin Console Dashboard:
 
 | Metric | Target SLA | Alert Threshold | Remediation Workflow |
 |:---|:---:|:---:|:---|
 | **Prescription Review Time** | < 10 minutes | > 15 minutes | Auto-escalate to on-duty pharmacist pool; phone alert |
 | **Pharmacy Acceptance Time** | < 5 minutes | > 8 minutes | Automated reminder via WhatsApp; notify operations |
-| **Order Rejection Rate** | < 5.0% | > 8.0% | Trigger Smart Re-route ([`RerouteSheetModal`](file:///c:/Users/avina/OneDrive/Desktop/Projects/Amicure/client/src/components/RerouteSheetModal.tsx)) |
+| **Order Rejection Rate** | < 5.0% | > 8.0% | Trigger Smart Re-route ([`RerouteSheetModal`](file:///c:/Users/arshi/OneDrive/Desktop/Amicure-pharma/client/src/components/RerouteSheetModal.tsx)) |
 | **Payment Mismatch Rate** | < 0.5% | > 1.0% | Automatic triage to Admin Exception Queue |
 | **Total Delivery SLA** | < 45 minutes | > 60 minutes | Rider reassignment; patient SMS apology credit |
 
@@ -62,7 +62,7 @@ The following metrics are tracked in real-time via [`AdminService.getPlatformKPI
 ### Runbook 2: Payment Discrepancy & Manual Refund Runbook
 - **Trigger:** Order flagged with `payment_mismatch` exception in Admin Console.
 - **Resolution Steps:**
-  1. Navigate to [`/admin/orders`](file:///c:/Users/avina/OneDrive/Desktop/Projects/Amicure/client/src/pages/AdminOrdersPage.tsx) and filter by **Payment Mismatch** tab.
+  1. Navigate to [`/admin/orders`](file:///c:/Users/arshi/OneDrive/Desktop/Amicure-pharma/client/src/pages/AdminOrdersPage.tsx) and filter by **Payment Mismatch** tab.
   2. Click **Review & Resolve** to open the remediation drawer.
   3. Verify payment ledger against Razorpay Dashboard using `razorpayOrderId` and `paymentId`.
   4. If payment was captured but order is stuck, select **Trigger Refund** (`POST /api/v1/admin/orders/:id/resolve` with action `manual_refund`).
@@ -75,12 +75,12 @@ The following metrics are tracked in real-time via [`AdminService.getPlatformKPI
 - **Resolution Steps:**
   1. Customer orders screen displays a rejection banner with rejection reason code.
   2. Customer or Admin clicks **Re-Route to Alternate Store**.
-  3. System queries candidate pharmacies via [`GET /api/v1/orders/:id/reroute-options`](file:///c:/Users/avina/OneDrive/Desktop/Projects/Amicure/server/src/modules/orders/routes.ts).
+  3. System queries candidate pharmacies via [`GET /api/v1/orders/:id/reroute-options`](file:///c:/Users/arshi/OneDrive/Desktop/Amicure-pharma/server/src/modules/orders/routes.ts).
   4. Candidate pharmacies are ranked by:
      - Form 20/21 verification status.
      - Live inventory availability for all items.
      - Price delta (₹0 delta preferred).
-  5. Re-route confirmed via [`POST /api/v1/orders/:id/reroute`](file:///c:/Users/avina/OneDrive/Desktop/Projects/Amicure/server/src/modules/orders/routes.ts):
+  5. Re-route confirmed via [`POST /api/v1/orders/:id/reroute`](file:///c:/Users/arshi/OneDrive/Desktop/Amicure-pharma/server/src/modules/orders/routes.ts):
      - Previous pharmacy hold released atomically.
      - New pharmacy reservation locked.
      - Order assigned to new pharmacy without re-entering payment details.
@@ -94,7 +94,7 @@ The following metrics are tracked in real-time via [`AdminService.getPlatformKPI
   - Dedicated Android tablet or PC with Google Chrome in pharmacy premises.
 - **Onboarding Flow:**
   1. Create pharmacy account in system with coordinates and licence metadata.
-  2. Provide Pharmacy Staff credentials for [`/console/orders`](file:///c:/Users/avina/OneDrive/Desktop/Projects/Amicure/client/src/pages/ConsoleOrdersPage.tsx).
+  2. Provide Pharmacy Staff credentials for [`/console/orders`](file:///c:/Users/arshi/OneDrive/Desktop/Amicure-pharma/client/src/pages/ConsoleOrdersPage.tsx).
   3. Conduct dry-run simulation:
      - Receiving incoming audio/visual alert for new order.
      - Inspecting digital prescription and Schedule H caution stamp.

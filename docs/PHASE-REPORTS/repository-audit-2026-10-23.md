@@ -20,6 +20,17 @@
 
 **Overall:** This checkout is not verified as complete or pilot-ready. The historical completion reports should not be used as evidence for missing code paths or production approval. Human approvals, provider credentials, licensed datasets, external penetration testing and staging checks remain separate requirements.
 
+> **Closure note (2026-11-29).** The gaps recorded in the table above have since been closed on the
+> source tree and re-verified: the referenced `scripts/` (check-brand, seed, load, test-mongo), the
+> audit writer, the prescription / payments / admin / re-route server modules, the server test
+> suites, the missing wireframes and the phase-02 report are all now present. Two behavioural gaps
+> were implemented (unpaid-hold expiry V1-605; inventory commit-at-PACKED FR-INV-04) and the docs
+> were reconciled against the real modules (`DeliverySlot`, `V1WebhookEvent`, `AuditRecord`; no
+> BullMQ/event bus). See the [all-phase implementation status](./implementation-status-2026-11-29.md)
+> for the per-phase evidence and the current quality-gate run, and [docs/PROGRESS.md](../PROGRESS.md)
+> for the updated ticket tables. Environment-bound items (independent pen-test, browser Playwright,
+> production-like load, real partner onboarding, licensed datasets) remain open and are not claimed.
+
 ## Follow-up implementation (2026-10-23)
 
 - Added a Vite `serve`-only medicines mock backed by `data/medicines.demo.json`. It supports search, Rx filtering, cursor pagination and detail lookup, and is excluded from production builds.

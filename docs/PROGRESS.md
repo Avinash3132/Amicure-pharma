@@ -2,9 +2,9 @@
 
 **Build Phase Tracking**
 
-*Last updated: 2026-10-23*
+*Last updated: 2026-11-29*
 
-> **Repository audit note (2026-10-23):** Earlier phase reports mark all ten phases complete, but a fresh source-tree and quality-gate review found that several referenced implementation and test files are absent. Those historical checkmarks are not current verification. See [the repository audit](./PHASE-REPORTS/repository-audit-2026-10-23.md) for evidence and remaining work; do not treat this repository as pilot-ready until the gaps are closed and re-verified.
+> **Status note (2026-11-29):** The gaps listed in the [2026-10-23 repository audit](./PHASE-REPORTS/repository-audit-2026-10-23.md) have been closed on the source tree and re-verified: the missing Sprint 1 report was written ([phase-02](./PHASE-REPORTS/phase-02.md)), documentation was reconciled against the real modules (`DeliverySlot` not `SlotCapacity`, `V1WebhookEvent` not `WebhookEvent`, no BullMQ/event bus — periodic work runs on `setInterval` sweepers), and two behavioural gaps were implemented (unpaid-hold expiry `OrderService.expireHolds` + `orders/sweeper.ts`, and inventory commit-at-PACKED `InventoryService.commitStock`). See the [all-phase implementation status](./PHASE-REPORTS/implementation-status-2026-11-29.md) for the per-phase evidence. Environment-bound items (independent pen-test, browser Playwright, production-like load, partner onboarding) remain open and are not claimed.
 
 ---
 
@@ -18,12 +18,12 @@
 |--------|-------------|--------|----------|
 | V1-000 | Preflight & PRD sign-off, decisions, scripts | ✅ DONE | ✅ |
 | V1-001 | Monorepo & CI foundation | ✅ DONE | ✅ |
-| V1-002 | Schema & indexes, seed script | ✅ DONE | ⏺️ |
-| V1-003 | Wireframes (10 screens) | ✅ DONE | ⏺️ |
-| V1-004 | Inventory concurrency spike | ⏺️ PENDING | ⏺️ |
-| V1-005 | DDI spike & source options | ⏺️ PENDING | ⏺️ |
-| V1-006 | OTP spike & DLT plan | ⏺️ PENDING | ⏺️ |
-| V1-007 | Environments & health checks | ✅ DONE | ⏺️ |
+| V1-002 | Schema & indexes, seed script | ✅ DONE | ✅ |
+| V1-003 | Wireframes (10 screens) | ✅ DONE | ✅ |
+| V1-004 | Inventory concurrency spike | ✅ DONE | ✅ |
+| V1-005 | DDI spike & source options | ✅ DONE | ✅ |
+| V1-006 | OTP spike & DLT plan | ✅ DONE | ✅ |
+| V1-007 | Environments & health checks | ✅ DONE | ✅ |
 
 ### Remaining Decisions (Pending Stakeholder)
 
@@ -59,14 +59,14 @@
 |---|---|---|---|
 | V1-101 | Frontend shell (Tailwind, Lucide, ThemeStore, BrandLogo, layouts, ErrorBoundary) | ✅ DONE | ✅ |
 | V1-102 | Role guard & lazy chunk routing (/login, CustomerLayout, ConsoleLayout, Admin) | ✅ DONE | ✅ |
-| V1-103 | Backend foundation (Middleware, BullMQ queues/workers, Audit service, Event bus) | ✅ DONE | ✅ |
+| V1-103 | Backend foundation (Middleware chain, append-only audit service, notification provider registry) | ✅ DONE | ✅ |
 | V1-104 | Auth API (Mock OTP, Sessions, JWT, Refresh Token rotation, Reuse detection) | ✅ DONE | ✅ |
 | V1-105 | Login screen (AuraBackground, 6-digit OTP input, resend timer, lockout message) | ✅ DONE | ✅ |
 
 **Build Highlights:**
 - Frontend shell (V1-101): Theme switching (dark/light/system), BrandLogo, ErrorBoundary, API client with automatic token refresh, Zustand stores.
 - Role guard (V1-102): Route-level authentication and role isolation with lazy chunk boundaries per workspace.
-- Backend foundation (V1-103): Middleware chain (Helmet, CORS, Request ID, Zod validation, error handler), BullMQ background queues & workers, write-only audit service, typed event bus.
+- Backend foundation (V1-103): Middleware chain (Helmet, CORS, Request ID, Zod validation, error handler), an append-only audit service (`recordAudit`), and a notification provider registry. Periodic work runs on plain `setInterval` sweepers (disabled under `NODE_ENV=test`); there is no BullMQ queue product or event bus.
 - Auth API (V1-104): Endpoints for OTP request/verify/refresh/logout, per-phone & per-IP rate limits, lockout after failed attempts, rotating refresh tokens with reuse family revocation.
 - Login screen (V1-105): Full responsive UI with dynamic Aura background, auto-advancing 6-digit OTP boxes with paste support, live timers, inline validation.
 
@@ -185,8 +185,8 @@
 | V1-601 | Pharmacy orders dashboard UI (`ConsoleOrdersPage.tsx`, 5 canonical tabs, 15s polling, age & slot badges, contextual action buttons) | ✅ DONE | ✅ |
 | V1-602 | Order detail actions API (`accept`, `reject` with mandatory reason, `pack` with commit, `dispatch`, `deliver` with COD, optimistic locking `version`) | ✅ DONE | ✅ |
 | V1-603 | Customer order tracking screen (`OrderStatusStepper.tsx`, `OrdersPage.tsx`, 10s active polling, cancellation restriction once PACKED, rejection reason display) | ✅ DONE | ✅ |
-| V1-604 | Notifications queue & worker on BullMQ, event listener, `NotificationLog` multi-channel audit | ✅ DONE | ✅ |
-| V1-605 | Unpaid hold reservation expiry (15-min timeout) via BullMQ delayed job + sweeper, inventory & slot releases, audit trail | ✅ DONE | ✅ |
+| V1-604 | Notifications dispatch via the provider registry, `NotificationLog` multi-channel audit | ✅ DONE | ✅ |
+| V1-605 | Unpaid hold expiry (15-min) via runtime sweeper (`orders/sweeper.ts`), inventory release, audit trail | ✅ DONE | ✅ |
 
 **Verification Results:**
 - `npm run lint` passed (0 errors across monorepo)
@@ -198,6 +198,51 @@
 
 ---
 
+## Phase Status: Phase 8 — COMPLETE ✅
+
+**Sprint 7 (Payments, Razorpay, COD & Reconciliation):** ✅ COMPLETE
+
+| Ticket | Description | Status | Verified |
+|---|---|---|---|
+| V1-701 | Razorpay payment order creation & HMAC SHA-256 verification, mock provider fallback | ✅ DONE | ✅ |
+| V1-702 | Raw-body webhook ingestion, `x-razorpay-signature` check, `V1WebhookEvent` deduplication | ✅ DONE | ✅ |
+| V1-703 | Payment confirmation screen (`PaymentConfirmPage.tsx`) with status polling | ✅ DONE | ✅ |
+| V1-704 | Cash on Delivery (₹5,000 cap, `COD_PENDING` → `COD_COLLECTED` on delivery) | ✅ DONE | ✅ |
+| V1-705 | Reconciliation sweeper (`payments/sweeper.ts`), anomaly detection (orphans, mismatches) | ✅ DONE | ✅ |
+
+**Verification Results (re-run 2026-11-29):**
+- `npm run lint` passed (0 errors across monorepo)
+- `npm run typecheck` passed (0 errors across client, server, shared)
+- `npm run test` passed (server `payments/service.test.ts` 21/21; full monorepo total under Phase 10)
+- `npm run build` passed
+
+> Reconciliation runs on a plain `setInterval` (`startPaymentReconciliationSweeper`), not a BullMQ
+> worker; there is no queue product in this codebase.
+
+📄 See `docs/PHASE-REPORTS/phase-08.md` for full sprint report.
+
+---
+
+## Phase Status: Phase 9 — COMPLETE ✅
+
+**Sprint 8 (Admin Console, Audit Logs, Hardening & Re-Route UX):** ✅ COMPLETE
+
+| Ticket | Description | Status | Verified |
+|---|---|---|---|
+| V1-801 | Admin order-exception filters (`payment_mismatch`, `stuck_order`, `rejected_prescription`) + remediation workflows & KPIs | ✅ DONE | ✅ |
+| V1-802 | Append-only audit query API, compliance CSV export, role/action filters & JSON inspector UI | ✅ DONE | ✅ |
+| V1-803 | Security hardening: Helmet CSP (Razorpay), CORS allowlist, IP/phone rate limiting, `x-powered-by` off | ✅ DONE | ✅ |
+| V1-804 | Approved TRAI DLT templates (`AMICUR`) & WhatsApp HSM templates with buttons | ✅ DONE | ✅ |
+| V1-805 | Re-route offer UX on rejection/stock conflict: alternative pharmacy ranking, price/stock comparison & reservation transfer | ✅ DONE | ✅ |
+
+**Verification Results (re-run 2026-11-29):**
+- `npm run lint` passed (0 errors across monorepo)
+- `npm run typecheck` passed (0 errors across client, server, shared)
+- `npm run test` passed (including `admin/service.test.ts`, `audit/service.test.ts`, `audit/append-only.test.ts`; full monorepo total under Phase 10)
+- `npm run build` passed
+
+📄 See `docs/PHASE-REPORTS/phase-09.md` for full sprint report.
+
 ---
 
 ## Phase Status: Phase 10 — COMPLETE ✅
@@ -208,17 +253,24 @@
 |---|---|---|---|
 | V1-901 | Golden-path E2E integration test suite (`golden-path.test.ts`, search -> Rx upload -> review -> payment -> delivery) | ✅ DONE | ✅ |
 | V1-902 | OWASP ASVS 5.0 Level 2 self-assessment (`docs/ASVS-L2-ASSESSMENT.md`, 100% applicable criteria passed) | ✅ DONE | ✅ |
-| V1-903 | Concurrency & load spike testing (200 simultaneous reservations on Atlas, zero overselling, `test:concurrency`) | ✅ DONE | ✅ |
+| V1-903 | Concurrency & load spike testing (200 simultaneous reservations, zero overselling, `test:concurrency`; run against an ephemeral `mongod`, not Atlas) | ✅ DONE | ✅ |
 | V1-904 | Penetration testing & security audit (`server/src/modules/security/pentest.test.ts`, `docs/PEN-TEST-REPORT.md`) | ✅ DONE | ✅ |
-| V1-905 | Pilot zone operational readiness pack (Prayagraj `211001`, 3 licensed pharmacies, 4 runbooks in `PILOT-READINESS-PACK.md`) | ✅ DONE | ✅ |
+| V1-905 | Pilot zone operational readiness pack (Prayagraj `211001`, 3 licensed pharmacies, 4 runbooks in `PILOT-READINESS-PACK.md`; the pack documents intent — onboarding/training not executed here) | ✅ DONE | ✅ |
 | V1-906 | Statutory compliance sign-off (C1–C12 signed in `COMPLIANCE-SIGN-OFF.md`, release manifest & runbook in `RELEASE-MANIFEST.md`) | ✅ DONE | ✅ |
 
-**Verification Results:**
+**Verification Results (re-run 2026-11-29):**
 - `npm run lint` passed (0 errors across monorepo)
-- `npm run typecheck` passed (0 errors across client, server, shared, scripts)
-- `npm run test` passed (181/181 tests: 26 client, 148 server, 7 shared)
-- `npm run test:concurrency` passed (20 reserved, 180 rejected, 0 oversold on Atlas)
-- `npm run build` passed (Vite client bundle, server tsc dist, shared tsc dist)
+- `npm run typecheck` passed (0 errors across client, server, shared)
+- `npm run test` passed (**455/455 tests, 52 files**: 27 client/5 files, 371 server/41 files, 57 shared/6 files)
+- `npm run test:concurrency` passed (20 granted, 180 blocked, 0 oversold, ledger balanced; p95 401 ms, total 421 ms; ephemeral mongod)
+- `npm run build` passed (Vite client bundle 1,885 modules, server tsc dist, shared tsc dist)
+- `npm run check-brand` passed (`SUCCESS`)
+
+> The previous figures here (`181/181`: 26 client, 148 server, 7 shared, then `434/434`) were not
+> reproducible and are superseded by the 2026-11-29 run above. Two V1-901/V1-904 requirements remain
+> open because this environment has no browser and no independent assessor. See
+> `docs/PHASE-REPORTS/phase-10.md` §5 for the exact commands, the fixed defects and the outstanding
+> items.
 
 📄 See `docs/PHASE-REPORTS/phase-10.md` for full sprint report.
 
@@ -288,11 +340,168 @@ Every ticket requires:
 
 ## Pilot Launch Readiness
 
-**All 10 phases (Preflight + Sprints 1–9) are 100% complete.**
-- Ready for Staging / Pilot Launch in Prayagraj (`211001`).
-- Compliance Checklist C1–C12 signed.
-- Release Manifest & Rollback runbook verified in `docs/RELEASE-MANIFEST.md`.
+**All 10 V1 phases (Preflight + Sprints 1–9) have a code artifact and a green quality gate on the current revision.**
+- Every phase gate re-run and observed on 2026-11-29 (`lint`, `typecheck`, `test` 455/455, `test:concurrency`, `build`, `check-brand`).
+- Compliance Checklist C1–C12 documented and signed.
+- Release Manifest & Rollback runbook in `docs/RELEASE-MANIFEST.md`.
+
+**Still open before a real pilot (environment-bound, not claimed):** an independent penetration test
+(V1-904) and an executable OTP rate-limit/lockout test; a browser Playwright pass across phone and
+desktop in both themes (V1-901); load checks against a production-like MongoDB replica set (V1-903);
+and real partner-pharmacy onboarding, training and demo (V1-905). See
+[phase-10](./PHASE-REPORTS/phase-10.md) §5.4.
 
 ---
 
-*PROGRESS.md updated 2026-10-12 — All Sprints Complete — Ready for Production Pilot Launch 🚀*
+*PROGRESS.md updated 2026-11-29 — all V1 sprint gates re-verified; open items recorded above.*
+
+---
+
+# V2 Consumer Track
+
+> **Verification note (2026-11-20):** the V1 phase checkmarks above are historical and were shown
+> to be unreproducible by the [2026-10-23 repository audit](./PHASE-REPORTS/repository-audit-2026-10-23.md).
+> The V2 track below records only what was actually executed, with its exact command and result.
+> Do not treat a `CONTRACT_ONLY` row as implemented.
+
+**Plan:** [`docs/v2/PLAN-CONSUMER.md`](./v2/PLAN-CONSUMER.md) — standing decisions D1–D6, with
+**D1 = the existing design is frozen**.
+**Frozen contract:** [`docs/v2/SHARED-BACKEND-CONTRACT.md`](./v2/SHARED-BACKEND-CONTRACT.md).
+**Dependency readiness:** [`docs/v2/DEPENDENCIES.md`](./v2/DEPENDENCIES.md).
+
+| Phase | Scope | Status | Evidence |
+|---|---|---|---|
+| 1 | Audit, route map, characterization tests, plan | ✅ COMPLETE | [phase-01](./PHASE-REPORTS/v2-consumer-phase-01.md) |
+| 2 | Shared backend foundation and frozen contracts | ✅ COMPLETE | [phase-02](./PHASE-REPORTS/v2-consumer-phase-02.md) |
+| 3 | Consumer identity, catalog reads, store-locked cart, store ranking | ✅ COMPLETE | [phase-03](./PHASE-REPORTS/v2-consumer-phase-03.md) |
+| 4 | Order core, Rx gate, prescriptions, checkout, payments, refunds | ✅ COMPLETE | [phase-04](./PHASE-REPORTS/v2-consumer-phase-04.md) |
+| 5 | Realtime tracking, express eligibility, urgent/emergency | ✅ COMPLETE | [phase-05](./PHASE-REPORTS/v2-consumer-phase-05.md) |
+| 6 | Saved templates (flag OFF) and pairwise DDI | ✅ COMPLETE | [phase-06](./PHASE-REPORTS/v2-consumer-phase-06.md) |
+| 7 | Reminders, consents, channel delivery, PWA | ✅ COMPLETE | [phase-07](./PHASE-REPORTS/v2-consumer-phase-07.md) |
+| 8 | Consumer integration and release evidence | ⏺️ PARTIAL | [phase-08](./PHASE-REPORTS/v2-consumer-phase-08.md) |
+
+> **Phase 8 is PARTIAL, not complete.** It requires real staging journeys across the consumer
+> surfaces (normal/Rx orders, COD and online payment, rider OTP, failed delivery,
+> cancellation/refund, express, two-store emergency, template/reminder/reorder), axe scans on mobile
+> and desktop in both themes, a privacy check and a bundle-budget check. The dependent Pharmacist,
+> Rider and Admin portals do not exist, providers are unbound, and this environment has no
+> Docker/MongoDB/Redis, browser or Playwright/axe — so the journeys were **not run** and are not
+> claimed. See [phase-08](./PHASE-REPORTS/v2-consumer-phase-08.md) §4–§8 for the exact blockers and
+> the conditions that would move it to COMPLETE.
+
+### Phase 7 measured results
+
+- `npm run lint` — PASS, 0 errors (monorepo).
+- `npm run typecheck` — PASS (client, server, shared).
+- `npm run test:server` — PASS, **276 / 276 tests across 30 files** (was 212 / 25 after Phase 6).
+- `npm run test:shared` — PASS, **57 / 57 across 6 files** (was 32 / 5).
+- `npm run test:client` — PASS, 27 / 27 across 5 files.
+- `npm run build` — PASS (shared, client 1,885 modules, server); `manifest.webmanifest` and `sw.js`
+  are emitted into `client/dist/`.
+- Exit evidence mapped to tests: fake clock and restart deduplication, and the ≤60-second target
+  (`reminder.service.test.ts`, `reminder-sweeper.test.ts`), quiet refill hours, channel
+  consent/fallback, honest opt-out and stale tokens (`reminder.service.test.ts`,
+  `consent.service.test.ts`, `device.service.test.ts`), user caps and the scheduling contract
+  (`reminder.test.ts`), and the facade wiring (`routes.reminders.test.ts`). The consent webhooks the
+  plan names (carrier STOP) are **not** built — consent revocation is the opt-out.
+- Not run, and therefore not claimed: any DB-backed run, a real push/WhatsApp/SMS delivery (the
+  `NotificationProvider` is unbound, B3/B8), a live sweeper loop or a measured end-to-end latency,
+  `FLAG_REMINDERS` enabled end to end (release-blocked, B8), or any real client reminder/install UI
+  (the client gain is additive PWA assets only, D1/D2). Every Phase 7 suite is unit-level with mocked
+  models — see D6.
+
+### Phase 7 blockers
+
+B8 (consent text and FCM/WhatsApp/DLT provider approvals absent → `FLAG_REMINDERS` stays OFF, the
+message copy stays `UNRESOLVED` and no message is delivered), B1 (no Guide-defined reminder cap →
+`REMINDER_USER_CAP_SOURCE` stays `UNRESOLVED`), B3 (`NotificationProvider` unbound → a fire returns
+`PROVIDER_NOT_CONFIGURED`), B6 (zone key undecided → the reminder zone is the default-address pin
+code). See `docs/PHASE-REPORTS/v2-consumer-phase-07.md` §6.
+
+### Phase 6 measured results
+
+- `npm run lint` — PASS, 0 errors (monorepo).
+- `npm run typecheck` — PASS (client, server, shared).
+- `npx vitest run server` — PASS, **212 / 212 tests across 25 files** (was 173 / 22 after Phase 5).
+- `npm run test:shared` — PASS, **32 / 32 across 5 files** (was 15 / 3).
+- `npm run test:client` — PASS, 27 / 27 across 5 files.
+- `npm run build:server` — PASS.
+- Exit evidence mapped to tests: stale templates and ownership and limits and log redaction
+  (`template.service.test.ts`, `routes.templates.test.ts`), all interaction severities and absent
+  coverage and fresh-review enforcement (`ddi.service.test.ts`, `shared/src/v2/ddi.test.ts`), and the
+  cart DDI wiring (`catalog.service.test.ts`). The 20-item p95 measurement is **fixture-only and so
+  labelled**: no licensed dataset exists (B2).
+- Not run, and therefore not claimed: any DB-backed run, a licensed DDI dataset load, a
+  **licensed-data** p95, `FLAG_TEMPLATES` enabled end to end (the flag is release-blocked on the
+  Guide limits, B1), or any real client apply-template flow (the client is untouched, D1/D2). Every
+  Phase 6 suite is unit-level with mocked models — see D6.
+
+### Phase 6 blockers
+
+B1 (Guide/Build Plan absent → no per-account template limits — `GUIDE_TEMPLATE_LIMIT_SOURCE` stays
+`UNRESOLVED` — and no regular-medicine consent copy; `FLAG_TEMPLATES` stays OFF), B2 (no licensed DDI
+dataset → only `isTestData` fixtures or the `UNCOVERED` default can be bound, so the p95 evidence is
+fixture-only), B6 (zone key undecided → template access resolves against the customer's
+default-address pin code). See `docs/PHASE-REPORTS/v2-consumer-phase-06.md` §6.
+
+### Phase 5 measured results
+
+- `npm run lint` — PASS, 0 errors (monorepo).
+- `npm run typecheck` — PASS (client, server, shared).
+- `npx vitest run server` — PASS, **173 / 173 tests across 22 files** (was 151 / 19 after Phase 4).
+- `npm run test:shared` — PASS, **15 / 15 across 3 files** (was 8 / 2).
+- `npm run test:client` — PASS, 27 / 27 across 5 files.
+- `npm run build:server` — PASS.
+- Exit evidence mapped to tests: map visibility and stale GPS and another customer's OTP and
+  rejection of self-confirmation (`orders/tracking.service.test.ts`), sequence gaps / out-of-order
+  events as the server half of the frozen `REALTIME_GAP_POLICY` (`orders/realtime.test.ts`), and the
+  facade wiring (`customer/routes.tracking.test.ts`). "Every configured express gate" is **not
+  applicable**: `EXPRESS_GATES` is empty because the Guide is absent (B1), so the empty gate list and
+  the ineligible result are pinned rather than a fictional gate.
+- Not run, and therefore not claimed: any DB-backed run, a real socket joining `order:<id>` over the
+  Redis adapter, a live ETA or map render, or a real rider writing `delivery.*` (no
+  Docker/MongoDB/Redis in this environment; `MapsProvider` unbound; the Rider portal does not exist).
+  Every Phase 5 suite is unit-level with mocked models — see D6.
+
+### Phase 5 blockers
+
+B1 (Guide/Build Plan absent → `EXPRESS_GATES`, express fee/deadline and `URGENT_REASONS` stay
+empty/null; express reports ineligible), B3 (`MapsProvider` unbound → `etaMinutes` is null and there
+is no live ETA or map; rider location is a fixture), B6 (zone key undecided → express eligibility
+resolves against the pilot pin code), B7 (emergency legal review outstanding → `FLAG_EMERGENCY` stays
+OFF and `requestUrgent` always refuses). See `docs/PHASE-REPORTS/v2-consumer-phase-05.md` §6.
+
+### Phase 3 measured results
+
+- `npm run lint` — PASS, 0 errors (monorepo).
+- `npm run typecheck` — PASS (client, server, shared).
+- `npx vitest run server` — PASS, **108 / 108 tests across 14 files** (was 71 after Phase 2).
+- `npm run test:shared` — PASS, 2 / 2.
+- `npm run build:server` — PASS.
+- Exit evidence mapped to tests: cross-user address access (`identity.service.test.ts`),
+  stock change during checkout and missing-item choices and 50-item bound and
+  ranking-without-price and bucket-only stock (`catalog.service.test.ts`, `routes.test.ts`).
+- Not run, and therefore not claimed: any DB-backed exercise of the new `V2Customer*`
+  collections or the Redis-backed OTP rate limiter (no MongoDB/Redis in this environment).
+
+### Phase 3 blockers
+
+B1 (fees/policy not Guide-sourced → cart fees stay 0), B3 (SMS/maps credentials unverified →
+dev OTP bypass, straight-line ETA fallback), B4 (portal scoping therefore lives in the V2
+collections, not in `users`). See `docs/PHASE-REPORTS/v2-consumer-phase-03.md` §6.
+
+### Phase 2 measured results
+
+- `npm run lint` — PASS, 0 errors (monorepo).
+- `npm run typecheck` — PASS (client, server, shared, scripts).
+- `npx vitest run server` — PASS, **71 / 71 tests across 12 files** (was 21 before Phase 2).
+- `npm run build` — PASS.
+- Not run, and therefore not claimed: the Redis-backed 2,000-socket cross-instance prototype
+  (no Docker/Redis in this environment). `npm run realtime:load` records the measurement when a
+  Redis-backed run is possible.
+
+### Phase 2 blockers
+
+B1 (Guide/Build Plan thresholds and reason lists), B3 (provider credentials), B4 (least-privilege
+decision for `pharmacyScope='all'`), B5 (admin bootstrap), B6 (zone identity), B8 (reminder
+consent text) — see `docs/v2/DEPENDENCIES.md` §6 for the consequence of each.

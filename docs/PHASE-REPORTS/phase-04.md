@@ -43,7 +43,7 @@
   - Geo-spatial 2dsphere spherical query (`$nearSphere`) searching within configurable radius (default 10km, max 50km).
   - Strictly filters by `status: 'APPROVED'` and `isServiceable: true`.
   - Accepts optional `medicineId` or `medicineIds` query parameter: queries inventory collection to return on-hand stock and store-specific selling price.
-  - Refined ETA & driving distance calculations via Google Maps Distance Matrix / Routes adapter (`server/src/modules/pharmacies/maps/`) with robust spherical Haversine fallback when API key is missing or mock mode is active.
+  - Refined ETA & driving distance calculations via Google Maps Routes API v2 (`server/src/providers/maps.ts` wired into `server/src/modules/pharmacies/routes.ts` & `server/src/index.ts`) with robust spherical Haversine fallback when `GOOGLE_MAPS_API_KEY` is unconfigured or upstream routing is denied/unavailable.
 
 ### ✅ V1-304: Concurrency-Safe Inventory Core
 - Atomic conditional reservations:

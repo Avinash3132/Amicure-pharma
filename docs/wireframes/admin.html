@@ -1,0 +1,122 @@
+<!-- Admin Console Wireframe - 360px and 1024px views -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Amicure Pharma - Admin Console</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'IBM Plex Sans', sans-serif; padding: 20px; background: #F7F5E8; }
+    .view { margin-bottom: 40px; padding: 20px; border: 1px solid #D9D6BF; border-radius: 16px; background: #FFF; }
+    .view h3 { margin-bottom: 10px; color: #1B5E3B; }
+    .view-360 { max-width: 360px; margin: 0 auto; }
+    .view-1024 { max-width: 1024px; margin: 0 auto; }
+    .kpis { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .kpi { flex: 1; min-width: 130px; padding: 16px; border: 1px solid #D9D6BF; border-radius: 12px; }
+    .kpi .value { font-size: 24px; font-weight: 700; color: #1B5E3B; }
+    .kpi .label { font-size: 12px; color: #53665B; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab { padding: 6px 14px; border-radius: 999px; font-size: 13px; border: 1px solid #D9D6BF; background: #FFF; }
+    .tab.active { background: #1B5E3B; color: #FFF; border-color: #1B5E3B; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #E3E1D2; }
+    th { color: #53665B; font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    .badge { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
+    .badge-active { background: #E6F0E9; color: #1B5E3B; }
+    .badge-pending { background: #FDF3DA; color: #8A5A00; }
+    .flag { font-size: 12px; font-weight: 600; color: #8A2B2B; }
+    .btn { padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; border: 1px solid #D9D6BF; background: #FFF; cursor: pointer; }
+    .btn-primary { background: #1B5E3B; color: #FFF; border-color: #1B5E3B; }
+  </style>
+</head>
+<body>
+  <h2>Amicure Pharma | Admin Console</h2>
+
+  <!-- 360px View -->
+  <div class="view view-360">
+    <h3>360px - Platform KPIs</h3>
+    <div class="kpis">
+      <div class="kpi"><div class="value">1,284</div><div class="label">Orders today</div></div>
+      <div class="kpi"><div class="value">6</div><div class="label">Exception orders</div></div>
+    </div>
+    <div class="tabs"><span class="tab active">Pharmacies</span><span class="tab">Medicines</span><span class="tab">Orders</span></div>
+  </div>
+
+  <!-- 1024px View -->
+  <div class="view view-1024">
+    <h3>1024px - Pharmacies, medicines &amp; orders</h3>
+    <div class="kpis">
+      <div class="kpi"><div class="value">1,284</div><div class="label">Orders today</div></div>
+      <div class="kpi"><div class="value">42</div><div class="label">Active pharmacies</div></div>
+      <div class="kpi"><div class="value">6</div><div class="label">Exceptions</div></div>
+      <div class="kpi"><div class="value">₹3.4L</div><div class="label">GMV today</div></div>
+    </div>
+
+    <h3 style="margin-bottom: 10px;">Pharmacies</h3>
+    <table>
+      <thead><tr><th>Name</th><th>Licence</th><th>Status</th><th>Verification</th><th></th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Apollo Pharmacy, Civil Lines</td>
+          <td>PH-211001</td>
+          <td><span class="badge badge-active">Active</span></td>
+          <td class="muted">Complete</td>
+          <td><button class="btn">Suspend</button></td>
+        </tr>
+        <tr>
+          <td>MedPlus, Georgetown</td>
+          <td>PH-211002</td>
+          <td><span class="badge badge-pending">Pending</span></td>
+          <td class="muted">Licence pending</td>
+          <td><button class="btn btn-primary">Approve</button></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin: 24px 0 10px;">Medicines</h3>
+    <table>
+      <thead><tr><th>Name</th><th>Rx</th><th>DDI covered</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Augmentin 625 Duo Tablet</td>
+          <td>Yes</td>
+          <td>No</td>
+          <td><span class="badge badge-active">Active</span></td>
+          <td><button class="btn">Edit</button></td>
+        </tr>
+        <tr>
+          <td>Paracetamol 500mg</td>
+          <td>No</td>
+          <td>No</td>
+          <td><span class="badge badge-active">Active</span></td>
+          <td><button class="btn">Edit</button></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin: 24px 0 10px;">Exception orders</h3>
+    <table>
+      <thead><tr><th>Order</th><th>Exception</th><th>Pharmacy</th><th></th></tr></thead>
+      <tbody>
+        <tr>
+          <td>#AMC-10390</td>
+          <td><span class="flag">Payment mismatch</span></td>
+          <td>Apollo Pharmacy</td>
+          <td><button class="btn">Review</button></td>
+        </tr>
+        <tr>
+          <td>#AMC-10355</td>
+          <td><span class="flag">Stuck order</span></td>
+          <td>MedPlus</td>
+          <td><button class="btn">Review</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted" style="margin-top: 8px;">Bulk medicine import validates every row before saving and reports per-row errors.</p>
+  </div>
+
+  <p style="text-align: center; color: #53665B; margin-top: 24px; font-size: 14px;">
+    Wireframes checked against Frontend Spec section 5.2 (Admin pharmacies / medicines / orders)
+  </p>
+</body>
+</html>

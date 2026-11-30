@@ -43,7 +43,7 @@ Key achievements:
 ## 3. Financial, Safety & Compliance Invariants
 
 1. **Statutory Audit Immutability**:
-   - `AuditLog` schema strictly rejects updates (`findOneAndUpdate`, `updateMany`) and deletes (`deleteOne`).
+   - `AuditRecord` is append-only: the schema rejects updates (`findOneAndUpdate`, `updateMany`) and deletes (`deleteOne`).
    - All admin exception remediations (manual refunds, cancellations, contact notes) append an `admin.action` audit record with the admin's identity, IP address, and notes.
 2. **Re-Route Inventory Atomicity**:
    - Re-routing requires matching the order's optimistic concurrency lock (`version`).
@@ -70,14 +70,30 @@ Key achievements:
 | **Server Dist Build** | ✅ PASSED | `tsc` compiled server dist cleanly |
 | **Shared Dist Build** | ✅ PASSED | `tsc` compiled shared dist cleanly |
 
+> **Re-verification note (2026-11-29).** The `161/161` figure above was stated without a
+> reproducible run and is superseded. On the current revision the full monorepo suite passes
+> **455 / 455 tests across 52 files** (client 27/5, server 371/41, shared 57/6), which includes the
+> Phase 9 modules — `admin/service.test.ts`, `audit/append-only.test.ts`, `audit/service.test.ts`
+> and `orders/service.characterization.test.ts`. `npm run lint`, `npm run typecheck`,
+> `npm run build` and `npm run check-brand` all pass. One Phase 9–adjacent defect was fixed in an
+> earlier pass: a raw `ZodError` on malformed V1 input returned 500 instead of 400
+> (`server/src/middleware/error-handler.ts`). See
+> [phase-10](./phase-10.md) §5 for the exact commands and results.
+
 ---
 
 ## 5. Next Phase Preview: Phase 10 (Sprint 9)
 
-**Sprint 9: E2E testing, security assessment, load checks, pilot readiness**
-- **V1-901**: Golden path E2E test suite (Customer search → prescription upload → approval → Razorpay → delivery tracking).
-- **V1-902**: Security assessment (OWASP Top 10, auth bypass, secret scan, penetration check).
-- **V1-903**: Concurrency & load spike testing (200 concurrent stock reservations on Atlas).
-- **V1-904**: Accessibility & responsive audit (WCAG 2.2 AA, keyboard navigation, axe-core checks).
-- **V1-905**: Pilot zone operational readiness checklist (Prayagraj 211001 onboarding, delivery partner dry runs).
-- **V1-906**: Production release deployment manifest & rollout runbook.
+Per the canonical ticket list ([`docs/source/5-Feature_Tickets.md`](file:///c:/Users/arshi/OneDrive/Desktop/Amicure-pharma/docs/source/5-Feature_Tickets.md)):
+
+- **V1-901**: Golden-path E2E — search, cart, Rx upload, pharmacist approval, payment (Razorpay test
+  mode), fulfilment, delivered, on phone and desktop in both themes (canonical form: Playwright).
+- **V1-902**: ASVS Level 2 self-assessment — every applicable ASVS 5.0 area marked pass / fail / N-A.
+- **V1-903**: Load checks — order-burst and polling-load tests within agreed limits.
+- **V1-904**: Pen test and fixes — all critical and high findings fixed and re-checked before pilot.
+- **V1-905**: Pilot readiness pack — exit metrics, runbooks (incident, refund, stock conflict), real
+  partner pharmacies trained and shown a demo.
+- **V1-906**: Compliance sign-off — checklist C1–C12 evidenced and signed, with a recorded Go/No-Go.
+
+The delivered result for each is in [phase-10](./phase-10.md), including the requirements that could
+not be met in this environment.

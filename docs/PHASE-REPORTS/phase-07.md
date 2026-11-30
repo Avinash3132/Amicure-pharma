@@ -14,8 +14,8 @@ Key achievements:
 1. **Pharmacy Fulfillment Dashboard (V1-601):** Implemented `ConsoleOrdersPage.tsx` with 5 canonical lifecycle tabs (*New*, *Accepted*, *Packed*, *Out for delivery*, *Done*), 15-second background polling, elapsed age badges with aging alerts, and delivery slot badges (⚡ 2-Hour Express vs 📅 Scheduled).
 2. **Order Lifecycle State Machine & Optimistic Concurrency (V1-602):** Implemented server-side endpoints for `accept`, `reject` (with mandatory 5+ character reason), `pack` (permanently committing inventory reservations), `dispatch` (with delivery agent details), and `deliver` (with COD collection confirmation). All mutations enforce optimistic locking via `version` to prevent concurrent staff conflicts (throwing 409 `ORDER_VERSION_CONFLICT`).
 3. **Customer Order Tracking (V1-603):** Created `OrderStatusStepper.tsx` with visual stage indicators, 10-second active polling on `OrdersPage.tsx`, rejection reason banners, and strict cancellation locks once an order reaches `PACKED`.
-4. **Domain Events & Multi-Channel Notifications (V1-604):** Wired `NotificationService` listening to `order.status_changed` on `DomainEventBus`, dispatching mock SMS/WhatsApp gateway deliveries and logging attempts with full payload and retry metadata in `NotificationLog`.
-5. **Hold Expiry & Sweeper Engine (V1-605):** Integrated BullMQ delayed queue (`hold-expiry`) with a 15-minute timeout and a fallback sweeper (`OrderService.sweepExpiredOrders`) to automatically release reserved stock and slot capacity if an online payment expires.
+4. **Multi-Channel Notifications (V1-604):** `NotificationService` dispatches through the bound `NotificationProvider` registry (the SMS/WhatsApp vendor is a seam that is doubled in tests) and records every attempt — payload, channel and outcome — in the append-only `NotificationLog`. There is no `DomainEventBus`: order code calls the notifier and `recordAudit` directly.
+5. **Hold Expiry & Sweeper (V1-605):** `OrderService.expireHolds` (a conditional, idempotent state change) releases the reserved stock when a 15-minute online-payment hold lapses. It is driven at runtime by `orders/sweeper.ts` (a plain `setInterval`, `unref`'d and disabled under `NODE_ENV=test`) and can be run once by hand with `scripts/sweep-holds.ts`.
 
 ---
 
@@ -26,17 +26,17 @@ Key achievements:
 | **V1-601** | Pharmacy orders dashboard UI (5 canonical tabs, 15s polling, age & slot badges, contextual action buttons) | `client/src/pages/ConsoleOrdersPage.tsx` | ✅ DONE |
 | **V1-602** | Order detail actions API (`accept`, `reject`, `pack`, `dispatch`, `deliver`, optimistic locking `version`) | `server/src/modules/orders/routes.ts`, `server/src/modules/orders/service.ts`, `shared/src/schemas.ts`, `server/src/modules/audit/model.ts` | ✅ DONE |
 | **V1-603** | Customer order tracking screen (`OrderStatusStepper`, 10s active polling, cancellation restriction once PACKED) | `client/src/components/OrderStatusStepper.tsx`, `client/src/pages/OrdersPage.tsx` | ✅ DONE |
-| **V1-604** | Notifications queue & worker on BullMQ, event listener, `NotificationLog` multi-channel audit | `server/src/modules/notifications/service.ts`, `server/src/queues/workers.ts`, `server/src/events/bus.ts`, `server/src/index.ts` | ✅ DONE |
-| **V1-605** | Unpaid hold reservation expiry (15-min timeout) via BullMQ delayed job + sweeper, stock/slot release | `server/src/modules/orders/service.ts`, `server/src/modules/orders/routes.ts`, `server/src/queues/workers.ts` | ✅ DONE |
+| **V1-604** | Notifications dispatch via the `NotificationProvider` registry, `NotificationLog` multi-channel audit | `server/src/modules/notifications/service.ts`, `server/src/modules/notifications/model.ts`, `server/src/index.ts` | ✅ DONE |
+| **V1-605** | Unpaid hold reservation expiry (15-min timeout) via runtime sweeper, stock release | `server/src/modules/orders/service.ts`, `server/src/modules/orders/sweeper.ts`, `server/src/index.ts`, `scripts/sweep-holds.ts` | ✅ DONE |
 
 ---
 
 ## 3. Inventory & Concurrency Invariants
 
 1. **Reservation vs Permanent Commitment**:
-   - On order creation: Stock is reserved (`reservedQty` incremented, `onHandQty` untouched).
-   - On order packing (`packOrder`): `InventoryService.commitReservation` is executed atomically, decrementing both `onHandQty` and `reservedQty`.
-   - On rejection / cancellation / expiry: `InventoryService.releaseReservation` and `DeliveryService.releaseSlot` decrement `reservedQty` and release booked capacity.
+   - On order creation: Stock is reserved (`InventoryService.reserveStock` increments `reservedQuantity`; `stockQuantity` is untouched).
+   - On order packing (`applyConsoleTransition` → `PACKED`): `InventoryService.commitStock` runs an atomic `$inc: { stockQuantity: -qty, reservedQuantity: -qty }`, so the reservation becomes a sale (FR-INV-04).
+   - On rejection / cancellation / expiry: `InventoryService.releaseStock` and `DeliveryService.releaseSlotLoad` decrement `reservedQuantity` / `currentLoad` and release booked capacity.
 2. **Cancellation Immutability**:
    - Orders can be cancelled while in `PENDING_PRESCRIPTION`, `PENDING_PAYMENT`, `PLACED`, or `ACCEPTED`.
    - Once marked `PACKED`, cancellation is strictly rejected with `ORDER_NOT_CANCELLABLE` (400), protecting pharmacy dispensing labor.

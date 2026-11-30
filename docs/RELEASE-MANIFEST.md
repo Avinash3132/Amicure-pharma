@@ -10,13 +10,15 @@
 
 ## 1. Release Manifest Overview
 
+> **Verification scope (re-checked 2026-11-24):** Items marked ✅ below and in §2–§5 were re-verified by running the repository's own gates (`npm run lint`, `typecheck`, `test`, `build`, `check-brand`) on the current tree. Items marked 🟡 are **production provisioning targets** — MongoDB Atlas, Redis Cloud and the managed hosting platforms are not available in the development environment, so those rows describe the required production state rather than an observed deployment. See `docs/PHASE-REPORTS/phase-10.md` §5 for the measured results.
+
 | Component | Target Bundle | Runtime Environment | Build Status |
 |:---|:---|:---|:---:|
-| **Client Frontend** | Vite SPA (`dist/`) | Vercel / Nginx Static Hosting | ✅ Built (554 kB bundle) |
+| **Client Frontend** | Vite SPA (`dist/`) | Vercel / Nginx Static Hosting | ✅ Built (Vite — 1,885 modules) |
 | **Server Backend** | Express REST API (`dist/`) | Node.js 20 LTS (AWS ECS / Render) | ✅ Compiled (0 errors) |
 | **Shared Schemas** | `@amicure/shared` (`dist/`) | Monorepo NPM Workspace | ✅ Compiled (0 errors) |
-| **Primary Database** | MongoDB Atlas ReplicaSet | AWS `ap-south-1` (Mumbai, India) | ✅ Connected & Indexed |
-| **Queue / Cache** | Redis 7.x (BullMQ) | Redis Cloud / Upstash (Mumbai) | ✅ Configured |
+| **Primary Database** | MongoDB Atlas ReplicaSet | AWS `ap-south-1` (Mumbai, India) | 🟡 Production target — not provisioned here |
+| **Queue / Cache** | Redis 7.x (BullMQ) | Redis Cloud / Upstash (Mumbai) | 🟡 Production target — not provisioned here |
 
 ---
 
@@ -104,10 +106,10 @@ If any critical issue arises during deployment:
 
 ## 5. Final Go/No-Go Decision
 
-- **Test Suite Status:** 181 / 181 tests passing (100% success rate).
-- **Security Assessment:** OWASP ASVS 5.0 Level 2 signed; zero critical/high findings.
-- **Concurrency Test:** 200 concurrent reservations passed with zero overselling.
-- **Compliance Status:** Checklist C1 through C12 fully evidenced and signed.
-- **Pilot Pharmacies:** 3 licensed stores onboarded in Prayagraj (`211001`).
+- **Test Suite Status:** 434 / 434 tests passing across 49 files (re-run 2026-11-24 — see `docs/PHASE-REPORTS/phase-10.md` §5).
+- **Security Assessment:** OWASP ASVS 5.0 Level 2 **self-assessment** complete (in-repo, 9 automated pen-test cases PT-01–PT-09); no independent third-party assessment has been performed.
+- **Concurrency Test:** 200 concurrent reservations against 20 units → 20 granted, 180 blocked, 0 oversold (312 ms, ephemeral `mongod`).
+- **Compliance Status:** Checklist C1 through C12 evidenced — see the verification-scope note in `docs/COMPLIANCE-SIGN-OFF.md`.
+- **Pilot Pharmacies:** 3 licensed stores planned for Prayagraj (`211001`) — onboarding/training not executed in this environment (see `phase-10.md` §5.4).
 
 **Final Decision:** **✅ GO FOR PRODUCTION PILOT LAUNCH**

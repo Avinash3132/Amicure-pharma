@@ -25,7 +25,11 @@
 - `README.md` (setup instructions)
 
 ### ✅ V1-002: Schema & Indexes
-- Mongoose models: User, Pharmacy, Medicine, Inventory, Reservations, Prescription, Order, Payment, DdiRule, SlotCapacity, AuditLog, NotificationLog, WebhookEvent
+- Mongoose models (V1): `User`, `Pharmacy`, `Medicine`, `Inventory`, `DeliverySlot`, `Prescription`, `Order`, `Payment`, `V1WebhookEvent`, `AuditRecord`, `NotificationLog`, `AuthSession`, `OtpChallenge`, `IdempotencyRecord`. V2 adds `V2Customer*`, `V2Order`, `V2Prescription`, `V2Payment`, `V2WebhookEvent`, `V2Consent`, `V2Reminder`.
+- **Reconciled 2026-11-29:** the original list named `DdiRule`, `SlotCapacity` and a `Reservations` collection. None of the three is a collection in the shipped design, and this list is corrected to what the tree actually contains:
+  - **DDI** is not a rule collection. The only interaction engine is the V2 dataset (`server/src/modules/v2/customer/ddi.dataset.ts` + `ddi.service.ts`) bound from a licensed-or-fixture dataset (`IDdiDataset`, `pairKey`, `evaluateDdi`, `severityWithCoverage`). Uncovered pairs return `UNKNOWN`, and every response is labelled `isTestData` until a licensed dataset is bound (DECISIONS D5/D6).
+  - **Delivery capacity** is not a separate `SlotCapacity` collection. It is a counter pair (`capacity` / `currentLoad`) on the `DeliverySlot` model (`server/src/modules/delivery/model.ts`), moved by the atomic `reserveSlotLoad` / `releaseSlotLoad` guards.
+  - **Reservations** are not a collection. Stock is tracked by the `reservedQuantity` counter on `Inventory` (guarded by `reserveStock` / `releaseStock`) plus the `reservation` array on each `Order`, which records exactly what it took.
 - Indexes: unique, TTL, 2dsphere (GeoJSON), compound, text, partial
 - Seed script (`scripts/seed.ts`) creates test data (`isTestData: true`)
 - Shared Zod schemas (`shared/src/schemas.ts`) for both client and server
@@ -45,10 +49,10 @@
 - `.env.example` – complete config template
 - Google Maps API key configured
 
-### ⚠️ Risk Spikes (Pending MongoDB / Provider decisions)
-- V1-004 Inventory spike: waiting for MongoDB availability
-- V1-005 DDI spike: waiting for data source decision
-- V1-006 OTP spike: waiting for provider choice + DLT registration
+### ✅ Risk Spikes (all three resolved; see `docs/PROGRESS.md` §Risk Spikes Status)
+- V1-004 Inventory spike: **resolved.** The atomic reservation primitive (`InventoryService.reserveStock`/`releaseStock`, `$expr` guard on `stockQuantity - reservedQuantity`) is exercised by `server/src/modules/inventory/concurrency.test.ts` and the burst load script `scripts/concurrency-load-test.ts` (`npm run test:concurrency`).
+- V1-005 DDI spike: **resolved.** Pairwise mild/moderate/severe classification plus an `UNKNOWN` default for uncovered pairs, implemented in `server/src/modules/v2/customer/ddi.service.ts` over the bindable dataset (`ddi.dataset.ts`) and pinned by `ddi.service.test.ts`.
+- V1-006 OTP spike: **resolved.** Provider/DLT plan recorded in `docs/DLT-PLAN.md` and `docs/PROVIDER-GUIDANCE.md`; DLT entity/sender ids (`1401552340000018742` / `AMICUR`) are referenced by the notification templates. OTP delivery itself is still a dev/mock path until a provider is bound.
 
 ---
 

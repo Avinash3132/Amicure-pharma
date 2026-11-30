@@ -1,13 +1,16 @@
 import { z } from "zod";
+import { MongoIdSchema } from "./v2/base";
 
 /**
  * Common Zod schemas for Amicure Pharma.
  * Shared between client and server for strict validation.
+ *
+ * V2 contracts live under `./v2` and are re-exported at the bottom of this file.
  */
 
 // ─── Base Schemas ────────────────────────────────────────────────────────────
 
-export const MongoIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid ObjectId");
+// `MongoIdSchema` is re-exported from `./v2/base` so there is exactly one definition.
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
@@ -101,3 +104,7 @@ export const CreateOrderSchema = z.object({
 
 export const AuditRoleSchema = z.enum(["pharmacist", "admin", "system", "pharmacy_staff", "customer"]);
 export const AuditEntitySchema = z.enum(["order", "prescription", "payment", "pharmacy", "medicine", "user"]);
+
+// ─── V2 contracts ────────────────────────────────────────────────────────────
+
+export * from "./v2";

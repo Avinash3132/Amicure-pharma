@@ -82,4 +82,18 @@ Rules: light `secondary` and dark `accent` are never used for body text or small
 
 ---
 
+## Decision-log entries added during V2 Consumer Phase 2
+
+| ID | Decision | Date | Reason |
+|----|----------|------|--------|
+| D21 | Portal identity is derived from the **trusted Host header mapping only**. `X-Forwarded-Host`, path segments, query parameters, body fields and any client-supplied portal field are ignored. | 2026-11-20 | Any client-controllable input would let a caller claim the admin portal. Unknown hosts and portals outside `PORTAL_MODE` are indistinguishable in the response so the mapping cannot be probed. |
+| D22 | Two token systems coexist: V1 keeps its single-key `JWT_SECRET`, while V2 uses a **per-portal** signing key, key id, audience and `portal` claim. The portal claim is checked even when the signature verifies. | 2026-11-20 | A shared key cannot express "this token may only be used by this portal"; a key-reuse misconfiguration or a leaked key would otherwise cross portals. V1 is untouched because `/api/v1` is frozen. |
+| D23 | One process serves `/api/v1` and `/api/v2` on one HTTP server and one `PORT`. `PORTAL_MODE` gates which facades are mounted, `all` is refused in production, and the admin facade is refused unless `isAdminIngressPrivate()`. Port 4000 is reserved for a `PORTAL_MODE`-scoped instance (including admin). | 2026-11-20 | The realtime transport attaches to a single `http.Server`, so a second in-process listener would fragment the socket layer. Supersedes the plan's "API 4000 alongside 3000" for the shared process. |
+| D24 | DTO minimization is enforced at the contract level: riders never receive medicine names, generic names, prescriptions or DDI data; pharmacists never receive customer phone numbers or full address/geo; customers receive **stock buckets** rather than exact on-hand or reserved counts. | 2026-11-20 | Health data and exact stock counts are the two leaks that matter most here; a bucket is enough for the customer decision and leaks nothing about supply. |
+| D25 | A provider that is not configured throws `PROVIDER_NOT_CONFIGURED` (503) rather than returning a stubbed success, and an unconfigured provider is fatal at boot in production. | 2026-11-20 | A mock that looks like a working integration is the failure mode that ships broken payments. |
+| D26 | Migrations are additive, idempotent and **dry-run by default**; nothing runs on server boot, and production mutation requires an explicit authorization, a backup and a rollback plan. | 2026-11-20 | Plan guardrail 5. The runner records applied ids in a ledger so a re-run resumes instead of replaying. |
+| D27 | Clinical capabilities (`prescription.review`/`.approve`/`.reject`, `ddi.acknowledge`, `emergency.confirm`) are pinned to the `pharmacist` role inside the permission guard, not only in the role matrix — `store_staff`, `admin` and `super_admin` are refused. | 2026-11-20 | A future edit to the capability matrix must not be able to hand prescription approval to a non-pharmacist. Required by the Drugs & Cosmetics Act posture. |
+
+---
+
 *This file is the single source of truth for all architecture, UX and product decisions made during the 10-phase build. Add new entries with date, ID, and rationale. Never silently drop a MUST requirement.*

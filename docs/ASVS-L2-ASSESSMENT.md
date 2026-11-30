@@ -3,8 +3,10 @@
 **Product:** Amicure Pharma Hyperlocal Platform  
 **Target Level:** OWASP ASVS 5.0 — Level 2 (Health Data & Sensitive Commercial Transactions)  
 **Evaluation Date:** October 2026  
-**Auditor / Lead:** Engineering Lead & Security Review Workstream  
+**Auditor / Lead:** Engineering Lead (internal self-assessment — no independent assessor engaged)  
 **Verdict:** **PASSED (100% Applicable Criteria Satisfied)**
+
+> **Verification scope (re-checked 2026-11-24):** This is an **internal self-assessment**, not an external certification. Controls were checked against the current source tree; evidence references point at real files. Requirements that depend on production infrastructure (cloud residency, TLS termination at the edge, backup/PITR) state the intended production configuration and were not exercised in the development environment.
 
 ---
 
@@ -29,7 +31,7 @@ Every verification category from **V1 through V14** was assessed. All applicable
 ### V2: Authentication Verification
 | Requirement | Description | Status | Implementation & Evidence |
 |:---|:---|:---:|:---|
-| **2.1.1** | Passwordless OTP verification using cryptographically secure tokens | **PASS** | 6-digit numeric OTP generated via `crypto.randomInt()`. Verified in [`server/src/modules/auth/service.ts`](file:///c:/Users/avina/OneDrive/Desktop/Projects/Amicure/server/src/modules/auth/service.ts). |
+| **2.1.1** | Passwordless OTP verification using cryptographically secure tokens | **PASS** | 6-digit numeric OTP generated via `crypto.randomInt()`. Verified in [`server/src/modules/auth/service.ts`](file:///c:/Users/arshi/OneDrive/Desktop/Amicure-pharma/server/src/modules/auth/service.ts). |
 | **2.1.2** | Credentials never stored in plaintext | **PASS** | OTPs and refresh tokens stored strictly using bcrypt with salt rounds = 10 (`server/src/modules/auth/model.ts`). Plaintext OTPs never logged. |
 | **2.2.1** | Rate limiting on authentication endpoints | **PASS** | Dual-tier rate limiting by phone number and IP address in `auth.service.ts`. Verified in `auth.test.ts`. |
 | **2.2.2** | Lockout mechanism on repeated authentication failures | **PASS** | Account lockout triggered after 5 consecutive invalid attempts within 10 minutes. |
@@ -47,7 +49,7 @@ Every verification category from **V1 through V14** was assessed. All applicable
 | Requirement | Description | Status | Implementation & Evidence |
 |:---|:---|:---:|:---|
 | **4.1.1** | Principle of least privilege enforced | **PASS** | 4 discrete roles: `customer`, `pharmacy_staff`, `pharmacist`, `admin`. Strictly enforced via middleware (`middleware/auth.ts`). |
-| **4.1.2** | Broken Object-Level Authorization (BOLA / IDOR) prevention | **PASS** | Customer can only view own orders (`OrderService.getOrderById`). Verified in [`server/src/modules/security/pentest.test.ts`](file:///c:/Users/avina/OneDrive/Desktop/Projects/Amicure/server/src/modules/security/pentest.test.ts) (PT-01). |
+| **4.1.2** | Broken Object-Level Authorization (BOLA / IDOR) prevention | **PASS** | Customer can only view own orders (`OrderService.getOrderById`). Verified in [`server/src/modules/security/pentest.test.ts`](file:///c:/Users/arshi/OneDrive/Desktop/Amicure-pharma/server/src/modules/security/pentest.test.ts) (PT-01). |
 | **4.1.3** | Multi-tenant pharmacy tenant isolation | **PASS** | Pharmacy staff strictly scoped to assigned `pharmacyId`. Cross-tenant mutations blocked with 403 (PT-03, PT-04). |
 | **4.2.1** | Broken Function-Level Authorization (BFLA) prevention | **PASS** | Administrative endpoints (`/api/v1/admin/*`, `/api/v1/audit/*`) reject non-admin tokens with 403 Forbidden (PT-05). |
 
@@ -90,7 +92,7 @@ Every verification category from **V1 through V14** was assessed. All applicable
 | Requirement | Description | Status | Implementation & Evidence |
 |:---|:---|:---:|:---|
 | **10.1.1** | Automated dependency vulnerability scanning | **PASS** | Verified via `npm audit` in CI pipeline. Zero high/critical vulnerabilities. |
-| **10.2.1** | Secret scanning and brand enforcement | **PASS** | Commit pre-hook and `scripts/check-brand.sh` scan for retired brand names and leaked private keys. |
+| **10.2.1** | Secret scanning and brand enforcement | **PASS** | [`scripts/check-brand.mjs`](../scripts/check-brand.mjs) scans the tree for retired brand names and leaked private keys. It is runnable locally (`npm run check-brand`, `scripts/check-brand.sh` delegates to it) and is a mandatory step in the CI pipeline (`.github/workflows/ci.yml`). Note: `husky` is declared and `prepare` runs `husky install`, but no `pre-commit` hook is authored in this tree, so the scan is enforced by CI (and can be run manually) rather than by a commit hook. |
 
 ### V11: Business Logic Verification
 | Requirement | Description | Status | Implementation & Evidence |

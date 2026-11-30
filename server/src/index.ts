@@ -1,19 +1,16 @@
-import express from "express";
-import helmet from "helmet";
-import cors from "cors";
-import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
+import { createApp } from "./app";
 import { logger } from "./utils/logger";
-import { errorHandler } from "./middleware/error-handler";
-import { requestId } from "./middleware/request-id";
-import authRouter from "./modules/auth/routes";
-import medicineRouter from "./modules/medicines/routes";
-import pharmacyRouter from "./modules/pharmacies/routes";
-import inventoryRouter from "./modules/inventory/routes";
-import orderRouter from "./modules/orders/routes";
-import deliveryRouter from "./modules/delivery/routes";
-import { checkRedisReady } from "./lib/redis";
+import { startHoldSweeper } from "./modules/v2/orders/hold-sweeper";
+import { startReminderSweeper } from "./modules/v2/customer/reminder-sweeper";
+import { startPaymentReconciliationSweeper } from "./modules/payments/sweeper";
+import { startHoldExpirySweeper } from "./modules/orders/sweeper";
+import { registerOrderRealtimeAccess } from "./modules/v2/orders/realtime";
+import { attachRealtime } from "./realtime/server";
+import { assertProvidersConfiguredInProduction } from "./providers";
+import { registerRazorpayProviderIfConfigured } from "./providers/razorpay";
+import { registerMapsProviderIfConfigured } from "./providers/maps";
 import dns from "node:dns";
 
 dotenv.config();
@@ -24,89 +21,57 @@ try {
   // Ignore DNS server override error
 }
 
-const app = express();
 const port = process.env.PORT || 3000;
-
-// ─── Middleware ──────────────────────────────────────────────────────────────
-
-app.use(requestId);
-app.use(
-  helmet({
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        connectSrc: ["'self'", "https://api.razorpay.com"],
-        frameSrc: ["'self'", "https://api.razorpay.com"],
-        scriptSrc: [
-          "'self'",
-          "'unsafe-inline'",
-          "https://checkout.razorpay.com",
-        ],
-      },
-    },
-  }),
-);
-
-app.use(
-  cors({
-    origin: process.env.CORS_ORIGIN || "http://localhost:5173",
-    credentials: true,
-  }),
-);
-
-app.use(
-  express.json({
-    verify: (req: any, res, buf) => {
-      req.rawBody = buf; // Preserve raw body for Razorpay webhook signature verification
-    },
-  }),
-);
-
-app.use(cookieParser());
-
-// ─── Health Checks ───────────────────────────────────────────────────────────
-
-app.get("/healthz", (req, res) => {
-  res.status(200).json({ status: "ok" });
-});
-
-app.get("/readyz", async (_req, res) => {
-  const isMongoReady = mongoose.connection.readyState === 1;
-  const isRedisReady = await checkRedisReady();
-  if (isMongoReady && isRedisReady) {
-    res.status(200).json({ status: "ready", mongo: true, redis: true });
-  } else {
-    res
-      .status(503)
-      .json({ status: "not ready", mongo: isMongoReady, redis: isRedisReady });
-  }
-});
-
-// ─── API Routes ──────────────────────────────────────────────────────────────
-
-app.use("/api/v1/auth", authRouter);
-app.use("/api/v1/medicines", medicineRouter);
-app.use("/api/v1/pharmacies", pharmacyRouter);
-app.use("/api/v1/inventory", inventoryRouter);
-app.use("/api/v1/orders", orderRouter);
-app.use("/api/v1/delivery", deliveryRouter);
-
-// ─── Error Handling ──────────────────────────────────────────────────────────
-
-app.use(errorHandler);
 
 // ─── Startup ─────────────────────────────────────────────────────────────────
 
 const start = async () => {
   try {
+    // Bind the payment provider before the readiness check: registering the adapter is what
+    // makes `assertProvidersConfiguredInProduction` meaningful in a production boot.
+    const paymentBound = registerRazorpayProviderIfConfigured();
+    if (!paymentBound) {
+      logger.warn(
+        "Razorpay is not configured (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET); online payment endpoints will answer PROVIDER_NOT_CONFIGURED.",
+      );
+    }
+
+    const mapsBound = registerMapsProviderIfConfigured();
+    if (!mapsBound) {
+      logger.warn(
+        "Google Maps is not configured (GOOGLE_MAPS_API_KEY); nearby pharmacy lookups will fall back to Haversine ETA.",
+      );
+    }
+
+    // Fail fast in production when a provider the release depends on is not configured.
+    assertProvidersConfiguredInProduction();
+
     await mongoose.connect(process.env.MONGODB_URI!);
     logger.info("Connected to MongoDB");
 
-    app.listen(port, () => {
-      logger.info(
-        `Amicure Pharma server listening at http://localhost:${port}`,
-      );
+    const app = createApp();
+    const httpServer = app.listen(port, () => {
+      logger.info(`Amicure Pharma server listening at http://localhost:${port}`);
     });
+
+    // Realtime shares the HTTP server; namespaces are registered per served portal.
+    attachRealtime(httpServer);
+
+    // Order-room access is deny-all until the order module binds its ownership predicate.
+    registerOrderRealtimeAccess();
+
+    // V2 payment holds end on a timer; the sweep is client-agnostic and safe to run concurrently.
+    startHoldSweeper();
+
+    // V2 reminders fire on a timer; the durable fire key makes concurrent sweeps send once.
+    startReminderSweeper();
+
+    // Payment reconciliation is a daily, read-only comparison of the two ledgers.
+    startPaymentReconciliationSweeper();
+
+    // V1 unpaid holds expire on a timer, returning reserved stock; the conditional update is
+    // idempotent, so every instance may run this without double-releasing.
+    startHoldExpirySweeper();
   } catch (error) {
     logger.error("Failed to start server", error);
     process.exit(1);

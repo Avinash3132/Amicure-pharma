@@ -1,15 +1,17 @@
-import { defineConfig, type Connect, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "path";
 
 // ─── Dev-only auth mock ───────────────────────────────────────────────────────
-// The Amicure Express API (localhost:3000) is not part of this workspace, so the
-// `/api` proxy would answer every auth call with an empty body — which is what
-// produced "Failed to execute 'json' on 'Response': Unexpected end of JSON
-// input". This middleware serves the documented auth contract locally so the
-// OTP flow works end-to-end in `vite dev`. It is `apply: "serve"` only and never
-// ships in a production build.
+// Serves the documented auth contract locally so the OTP flow works without the
+// Express API. Its tokens are deliberately fake (`dev-access-<ts>`), so it can
+// only ever be used standalone: when the real API is running it must step aside,
+// otherwise every authenticated request is rejected with 401/500. Set
+// `VITE_DEV_AUTH_MOCK=off` (see client/.env.local) to send `/api/v1/auth/*`
+// through the `/api` proxy to the server instead. It is `apply: "serve"` only and
+// never ships in a production build.
 
 const OTP_TTL_MS = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
@@ -50,14 +52,14 @@ const demoMedicines = demoMedicineRecords.map((medicine) => ({
   updatedAt: "2026-01-01T00:00:00.000Z",
 }));
 
-function sendJson(res: Connect.ServerResponse, status: number, payload: unknown): void {
+function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
   res.end(JSON.stringify(payload));
 }
 
-function readJsonBody(req: Connect.IncomingMessage): Promise<Record<string, unknown>> {
+function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve) => {
     let raw = "";
     req.on("data", (chunk: string | Buffer) => {
@@ -239,20 +241,34 @@ function devMedicineMock(): Plugin {
 }
 
 // https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react(), devAuthMock(), devMedicineMock()],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
-  },
-  server: {
-    port: 5173,
-    proxy: {
-      "/api": {
-        target: "http://localhost:3000",
-        changeOrigin: true,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  const authMockDisabled =
+    (process.env.VITE_DEV_AUTH_MOCK ?? env.VITE_DEV_AUTH_MOCK) === "off";
+
+  return {
+    plugins: [
+      react(),
+      ...(authMockDisabled ? [] : [devAuthMock(), devMedicineMock()]),
+    ],
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "./src"),
       },
     },
-  },
+    server: {
+      port: 5173,
+      proxy: {
+        "/api": {
+          target: "http://localhost:3000",
+          changeOrigin: false,
+        },
+        "/socket.io": {
+          target: "http://localhost:3000",
+          ws: true,
+          changeOrigin: false,
+        },
+      },
+    },
+  };
 });

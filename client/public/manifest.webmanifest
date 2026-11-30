@@ -1,0 +1,18 @@
+{
+  "name": "Amicure Pharma",
+  "short_name": "Amicure",
+  "description": "Hyperlocal pharmacy ordering with pharmacist-verified doorstep delivery.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1B5E3B",
+  "icons": [
+    {
+      "src": "/brand/logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

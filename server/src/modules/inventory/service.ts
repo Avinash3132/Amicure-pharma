@@ -322,6 +322,62 @@ export class InventoryService {
     );
   }
 
+  /**
+   * Atomically release a reservation taken by `reserveStock`.
+   *
+   * The `reservedQuantity >= quantity` guard makes a double release impossible: the second
+   * attempt matches no document instead of driving the counter negative. Returns null when
+   * there was nothing to release, so the caller can tell "already released" from "released".
+   */
+  async releaseStock(
+    pharmacyId: string,
+    medicineId: string,
+    quantity: number,
+  ): Promise<IInventory | null> {
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+      throw Object.assign(
+        new Error("Release quantity must be a positive whole number"),
+        { status: 400, code: "INVALID_QUANTITY" },
+      );
+    }
+
+    return await Inventory.findOneAndUpdate(
+      { pharmacyId, medicineId, reservedQuantity: { $gte: quantity } },
+      { $inc: { reservedQuantity: -quantity } },
+      { new: true },
+    );
+  }
+
+  /**
+   * Atomically commit a reservation taken by `reserveStock` — the units leave the shelf.
+   *
+   * On packing, the pharmacy has physically dispensed the medicine, so it stops being stock and
+   * stops being a promise: both counters move down by the same amount, keeping the invariant
+   * `stockQuantity >= reservedQuantity` (FR-INV-04, "commit at PACKED").
+   *
+   * The `reservedQuantity >= quantity` guard makes a double commit impossible: a second attempt
+   * matches no document instead of driving either counter negative, so a racing pack cannot take
+   * the same units off the shelf twice.
+   */
+  async commitStock(
+    pharmacyId: string,
+    medicineId: string,
+    quantity: number,
+  ): Promise<IInventory | null> {
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+      throw Object.assign(
+        new Error("Commit quantity must be a positive whole number"),
+        { status: 400, code: "INVALID_QUANTITY" },
+      );
+    }
+
+    return await Inventory.findOneAndUpdate(
+      { pharmacyId, medicineId, reservedQuantity: { $gte: quantity } },
+      { $inc: { stockQuantity: -quantity, reservedQuantity: -quantity } },
+      { new: true },
+    );
+  }
+
   async deleteInventory(id: string, pharmacyId?: string): Promise<void> {
     const deleted = await Inventory.findOneAndDelete({
       _id: id,

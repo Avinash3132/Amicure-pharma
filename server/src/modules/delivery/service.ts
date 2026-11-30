@@ -43,6 +43,52 @@ export class DeliveryService {
   }
 
   /**
+   * Read a single slot, used to snapshot the delivery window onto an order.
+   */
+  static async getSlot(slotId: string): Promise<IDeliverySlot | null> {
+    return DeliverySlot.findById(slotId);
+  }
+
+  /**
+   * Atomically reserve slot capacity.
+   *
+   * `incrementSlotLoad` above reads then saves inside a caller-supplied session, which requires
+   * a replica set. V2 orders must not depend on multi-document transactions being available, so
+   * capacity is claimed with a single conditional update: the load only moves when the result
+   * still fits, and `null` means the slot is full.
+   */
+  static async reserveSlotLoad(
+    slotId: string,
+    quantity = 1,
+  ): Promise<IDeliverySlot | null> {
+    return DeliverySlot.findOneAndUpdate(
+      {
+        _id: slotId,
+        isActive: true,
+        $expr: {
+          $lte: [{ $add: ["$currentLoad", quantity] }, "$capacity"],
+        },
+      },
+      { $inc: { currentLoad: quantity } },
+      { new: true },
+    );
+  }
+
+  /**
+   * Release slot capacity. Guarded so a double release cannot drive the load below zero.
+   */
+  static async releaseSlotLoad(
+    slotId: string,
+    quantity = 1,
+  ): Promise<IDeliverySlot | null> {
+    return DeliverySlot.findOneAndUpdate(
+      { _id: slotId, currentLoad: { $gte: quantity } },
+      { $inc: { currentLoad: -quantity } },
+      { new: true },
+    );
+  }
+
+  /**
    * Seed some default slots for testing if none exist
    */
   static async seedSlots(date: Date): Promise<void> {
