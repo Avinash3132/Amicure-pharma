@@ -128,3 +128,7 @@ above describes the consumer baseline, not this branch's current admin implement
 Rider governance, cash settlements, emergency sourcing and shortage aggregation remain blocked.
 Refund/cancellation execution remains blocked; current requests record review intent only.
 Production ingress/provider/security/retention approval is not implied by code or test completion.
+
+## Pharmacist portal handoff
+
+Locally implemented and tested: scoped sessions/onboarding, inventory versions/reservation protection, leased prescription review, transactional normal acceptance/packing/rejection, audit, REST recovery, shortage aggregate replay. CONTRACT_ONLY/BLOCKED: automatic stock-conflict feed, public shortage feed, emergency sourcing, rider pickup/ETA/COD, customer-consented partial fulfilment, refund execution. Real SMS/private storage, licensed clinical dataset, Guide rules, production provider/staging/device verification remain BLOCKED. See [phase reports](../PHASE-REPORTS/v2-pharmacist-phase-08.md) and [runbook](../pharmacist/README.md).

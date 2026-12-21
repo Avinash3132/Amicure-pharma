@@ -66,18 +66,18 @@ describe("authentication", () => {
   });
 
   it("accepts a matching portal token", async () => {
-    // Customer `/me` is the DB-backed profile in Phase 3, so the isolation echo is probed on a
+    // Customer and pharmacist `/me` now require persisted sessions, so the isolation echo is probed on a
     // portal still on the frozen contract.
     const response = await request(buildApp())
-      .get("/api/v2/pharmacist/me")
-      .set("Host", "localhost:5174")
-      .set("Authorization", `Bearer ${tokenFor("pharmacist", "pharmacist")}`)
+      .get("/api/v2/rider/me")
+      .set("Host", "localhost:5175")
+      .set("Authorization", `Bearer ${tokenFor("rider", "rider")}`)
       .expect(200);
 
     expect(response.body).toMatchObject({
-      portal: "pharmacist",
+      portal: "rider",
       userId: USER_ID,
-      role: "pharmacist",
+      role: "rider",
       sessionId: "session-1",
     });
   });

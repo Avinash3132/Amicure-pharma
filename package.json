@@ -8,18 +8,19 @@
     "client",
     "server",
     "shared",
-    "apps/admin"
+    "apps/admin",
+    "apps/pharmacist"
   ],
   "engines": {
     "node": ">=20.0.0",
     "npm": ">=9.0.0"
   },
   "scripts": {
-    "lint": "npm run lint:client && npm run lint:server && npm run lint:shared && npm run lint:admin",
+    "lint": "npm run lint:client && npm run lint:server && npm run lint:shared && npm run lint:admin && npm run lint:pharmacist",
     "lint:client": "eslint client --ext .ts,.tsx",
     "lint:server": "eslint server --ext .ts",
     "lint:shared": "eslint shared --ext .ts",
-    "typecheck": "npm run build:shared && npm run typecheck:client && npm run typecheck:server && npm run typecheck:shared && npm run typecheck:admin",
+    "typecheck": "npm run build:shared && npm run typecheck:client && npm run typecheck:server && npm run typecheck:shared && npm run typecheck:admin && npm run typecheck:pharmacist",
     "typecheck:client": "tsc --project client/tsconfig.json --noEmit && tsc --project client/tsconfig.node.json --noEmit",
     "typecheck:server": "tsc --project server/tsconfig.json --noEmit",
     "typecheck:shared": "tsc --project shared/tsconfig.json --noEmit",
@@ -35,7 +36,7 @@
     "test:client": "vitest run client",
     "test:server": "vitest run server",
     "test:shared": "vitest run shared",
-    "build": "npm run build:shared && npm run build:client && npm run build:server && npm run build:admin",
+    "build": "npm run build:shared && npm run build:client && npm run build:server && npm run build:admin && npm run build:pharmacist",
     "build:client": "npm --prefix client run build",
     "build:server": "tsc --project server/tsconfig.json",
     "build:shared": "tsc --project shared/tsconfig.json",
@@ -54,7 +55,17 @@
     "test:admin": "vitest run server/src/modules/v2/admin",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "zip:admin": "python3 scripts/package-admin.py",
-    "test:admin:browser": "node --import tsx scripts/admin-browser-smoke.ts"
+    "test:admin:browser": "node --import tsx scripts/admin-browser-smoke.ts",
+    "dev:pharmacist": "npm run dev --workspace @amicure/pharmacist",
+    "dev:pharmacist-api": "node --import tsx scripts/pharmacist-server.ts",
+    "build:pharmacist": "npm run build --workspace @amicure/pharmacist",
+    "lint:pharmacist": "npm run lint --workspace @amicure/pharmacist",
+    "typecheck:pharmacist": "npm run typecheck --workspace @amicure/pharmacist",
+    "test:pharmacist": "vitest run server/src/modules/v2/pharmacist",
+    "zip:pharmacist": "python3 scripts/package-pharmacist.py",
+    "test:pharmacist:browser": "node --import tsx scripts/pharmacist-browser-smoke.ts",
+    "pharmacist:shortages": "node --import tsx scripts/aggregate-pharmacy-shortages.ts",
+    "pharmacist:migrate": "node --import tsx scripts/migrate-pharmacy-accounts.ts"
   },
   "dependencies": {
     "concurrently": "^8.2.0",

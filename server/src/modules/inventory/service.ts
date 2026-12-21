@@ -1,3 +1,4 @@
+import type { ClientSession } from "mongoose";
 import { Inventory, type IInventory } from "./model";
 import { Medicine, type IMedicine } from "../medicines/model";
 
@@ -333,6 +334,7 @@ export class InventoryService {
     pharmacyId: string,
     medicineId: string,
     quantity: number,
+    session?: ClientSession,
   ): Promise<IInventory | null> {
     if (!Number.isSafeInteger(quantity) || quantity <= 0) {
       throw Object.assign(
@@ -344,7 +346,7 @@ export class InventoryService {
     return await Inventory.findOneAndUpdate(
       { pharmacyId, medicineId, reservedQuantity: { $gte: quantity } },
       { $inc: { reservedQuantity: -quantity } },
-      { new: true },
+      { new: true, session },
     );
   }
 
@@ -363,6 +365,7 @@ export class InventoryService {
     pharmacyId: string,
     medicineId: string,
     quantity: number,
+    session?: ClientSession,
   ): Promise<IInventory | null> {
     if (!Number.isSafeInteger(quantity) || quantity <= 0) {
       throw Object.assign(
@@ -374,7 +377,7 @@ export class InventoryService {
     return await Inventory.findOneAndUpdate(
       { pharmacyId, medicineId, reservedQuantity: { $gte: quantity } },
       { $inc: { stockQuantity: -quantity, reservedQuantity: -quantity } },
-      { new: true },
+      { new: true, session },
     );
   }
 

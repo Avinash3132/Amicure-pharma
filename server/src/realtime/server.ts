@@ -231,7 +231,7 @@ export function attachRealtime(httpServer: HttpServer): SocketServer {
 
   for (const portal of portalsServedByMode(getPortalMode())) {
     // Private admin currently uses REST polling. Never mount an unaudited admin socket path.
-    if (portal === "admin") continue;
+    if (portal === "admin" || portal === "pharmacist") continue;
     registerNamespace(target, portal);
   }
 

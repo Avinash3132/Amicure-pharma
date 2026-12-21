@@ -35,10 +35,17 @@ export function createApp(): Express {
   const app = express();
   app.disable("x-powered-by");
   // Admin is a separate private ingress of the same backend; never expose legacy surfaces there.
-  if (getPortalMode() === "admin") {
-    app.use(adminIngress);
+  if (getPortalMode() === "admin") app.use(adminIngress);
+  if (["admin", "pharmacist"].includes(getPortalMode())) {
     app.use((req, res, next) => {
-      if (req.path.startsWith("/api/v1")) { res.status(404).json({ error: { code: "NOT_FOUND", message: "Not found", details: [] } }); return; }
+      if (req.path.startsWith("/api/v1")) {
+        res
+          .status(404)
+          .json({
+            error: { code: "NOT_FOUND", message: "Not found", details: [] },
+          });
+        return;
+      }
       next();
     });
   }
@@ -46,31 +53,50 @@ export function createApp(): Express {
   app.use(requestId);
   app.use(
     helmet({
-      contentSecurityPolicy: getPortalMode() === "admin" ? { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'"], connectSrc: ["'self'"], frameAncestors: ["'none'"], objectSrc: ["'none'"] } } : {
-        directives: {
-          defaultSrc: ["'self'"],
-          connectSrc: ["'self'", "https://api.razorpay.com"],
-          frameSrc: ["'self'", "https://api.razorpay.com"],
-          scriptSrc: [
-            "'self'",
-            "'unsafe-inline'",
-            "https://checkout.razorpay.com",
-          ],
-        },
-      },
+      contentSecurityPolicy:
+        getPortalMode() === "admin"
+          ? {
+              directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: ["'self'"],
+                connectSrc: ["'self'"],
+                frameAncestors: ["'none'"],
+                objectSrc: ["'none'"],
+              },
+            }
+          : {
+              directives: {
+                defaultSrc: ["'self'"],
+                connectSrc: ["'self'", "https://api.razorpay.com"],
+                frameSrc: ["'self'", "https://api.razorpay.com"],
+                scriptSrc: [
+                  "'self'",
+                  "'unsafe-inline'",
+                  "https://checkout.razorpay.com",
+                ],
+              },
+            },
     }),
   );
 
   app.use(
     cors({
-      origin: getPortalMode() === "admin" ? false : (process.env.CORS_ORIGIN || "http://localhost:5173"),
+      origin:
+        getPortalMode() === "admin"
+          ? false
+          : process.env.CORS_ORIGIN || "http://localhost:5173",
       credentials: true,
     }),
   );
 
   app.use(
     express.json({
-      limit: getPortalMode() === "admin" ? "1mb" : "100kb",
+      limit:
+        getPortalMode() === "pharmacist"
+          ? "12mb"
+          : getPortalMode() === "admin"
+            ? "1mb"
+            : "100kb",
       verify: (req: any, _res, buf) => {
         req.rawBody = buf; // Preserve raw body for Razorpay webhook signature verification
       },
@@ -93,7 +119,11 @@ export function createApp(): Express {
     } else {
       res
         .status(503)
-        .json({ status: "not ready", mongo: isMongoReady, redis: isRedisReady });
+        .json({
+          status: "not ready",
+          mongo: isMongoReady,
+          redis: isRedisReady,
+        });
     }
   });
 
@@ -109,7 +139,10 @@ export function createApp(): Express {
   app.use("/api/v1/payments", paymentRouter);
   app.use("/api/v1/prescriptions", prescriptionRouter);
   // Legacy privileged routes are available only with an explicit local migration switch.
-  if (process.env.NODE_ENV !== "production" && process.env.ENABLE_LEGACY_ADMIN === "true") {
+  if (
+    process.env.NODE_ENV !== "production" &&
+    process.env.ENABLE_LEGACY_ADMIN === "true"
+  ) {
     app.use("/api/v1/admin", adminIngress, adminRouter);
     app.use("/api/v1/audit", adminIngress, auditRouter);
   }
@@ -123,7 +156,11 @@ export function createApp(): Express {
 
   // ─── Error Handling ────────────────────────────────────────────────────────
 
-  app.use(getPortalMode() === "admin" ? v2ErrorHandler : errorHandler);
+  app.use(
+    ["admin", "pharmacist"].includes(getPortalMode())
+      ? v2ErrorHandler
+      : errorHandler,
+  );
 
   return app;
 }

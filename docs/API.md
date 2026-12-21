@@ -745,3 +745,7 @@ settled (B8), so in production the surface refuses with `403 FLAG_DISABLED`. The
 (`REMINDER_USER_SAFETY_CAP`) is a defensive ceiling rather than a Guide figure
 (`REMINDER_USER_CAP_SOURCE = "UNRESOLVED"`). The PWA shell (`manifest.webmanifest`, `sw.js`) is
 installable but deliberately has **no** push handler, because web push depends on FCM approval.
+
+## V2 pharmacist portal
+
+See [Pharmacist API](pharmacist/API.md) for public onboarding, scoped operational commands and private-admin credential/evidence handoff. Host-mapped `/api/v2/pharmacist` now validates persisted sessions; Phase-2 echo behavior is retired for this portal.

@@ -32,3 +32,5 @@ export * from "./tracking";
 export * from "./templates";
 export * from "./ddi";
 export * from "./admin";
+
+export * from "./pharmacist";

@@ -1,3 +1,8 @@
+import {
+  PHARMACY_MODELS,
+  PharmacyAccount,
+  PharmacySession,
+} from "../pharmacist/models";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
@@ -66,6 +71,7 @@ beforeAll(async () => {
   await Promise.all(
     [
       ...ADMIN_MODELS,
+      ...PHARMACY_MODELS,
       AuditRecord,
       Medicine,
       Pharmacy,
@@ -508,5 +514,80 @@ describe("private admin integration", () => {
       loginAdmin("absent@example.test", password, "000000", "192.0.2.1"),
     ).rejects.toMatchObject({ code: "RATE_LIMITED" });
     expect(await AdminAttempt.countDocuments()).toBeGreaterThan(0);
+  }, 20000);
+});
+
+it("private clinical credential handoff requires independent evidence and revokes pharmacy sessions", async () => {
+  const pharmacist = await PharmacyAccount.create({
+    name: "Credential fixture",
+    phone: "+919444444444",
+    storeId: new mongoose.Types.ObjectId(),
+    role: "store_staff",
+    pharmacistRegistration: "REG-fixture",
   });
+  const sid = randomUUID();
+  await PharmacySession.create({
+    _id: sid,
+    accountId: pharmacist._id,
+    refreshHash: "fixture-only",
+    expiresAt: new Date(Date.now() + 60000),
+  });
+  const path = `/api/v2/admin/pharmacist-accounts/${pharmacist._id}/credentials`;
+  const input = {
+    version: 1,
+    clinicalApproved: true,
+    evidenceVerified: false,
+    reason: "Independent registration check",
+  };
+  await request(app)
+    .patch(path)
+    .set(headers)
+    .set("Authorization", `Bearer ${access}`)
+    .set("Idempotency-Key", randomUUID())
+    .send(input)
+    .expect(400);
+  await request(app)
+    .patch(path)
+    .set(headers)
+    .set("Authorization", `Bearer ${access}`)
+    .set("Idempotency-Key", randomUUID())
+    .send({ ...input, evidenceVerified: true })
+    .expect(200);
+  expect(await PharmacyAccount.findById(pharmacist._id)).toMatchObject({
+    role: "pharmacist",
+    clinicalApproved: true,
+    version: 2,
+  });
+  expect((await PharmacySession.findById(sid))!.revokedAt).toBeTruthy();
+  await request(app)
+    .patch(path)
+    .set(headers)
+    .set("Authorization", `Bearer ${access}`)
+    .set("Idempotency-Key", randomUUID())
+    .send({ ...input, version: 2, clinicalApproved: false })
+    .expect(200);
+  expect(await PharmacyAccount.findById(pharmacist._id)).toMatchObject({
+    role: "store_staff",
+    clinicalApproved: false,
+  });
+  expect(
+    await AuditRecord.countDocuments({
+      action: "admin.pharmacist_credentials_reviewed",
+    }),
+  ).toBe(2);
+});
+it("credential handoff rejects unauthenticated and invalid requests", async () => {
+  const id = String(new mongoose.Types.ObjectId());
+  await request(app)
+    .patch(`/api/v2/admin/pharmacist-accounts/${id}/credentials`)
+    .set(headers)
+    .send({})
+    .expect(401);
+  await request(app)
+    .patch(`/api/v2/admin/pharmacist-accounts/${id}/credentials`)
+    .set(headers)
+    .set("Authorization", `Bearer ${access}`)
+    .set("Idempotency-Key", randomUUID())
+    .send({ version: "wrong" })
+    .expect(400);
 });

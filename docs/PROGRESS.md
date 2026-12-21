@@ -505,3 +505,6 @@ collections, not in `users`). See `docs/PHASE-REPORTS/v2-consumer-phase-03.md` �
 B1 (Guide/Build Plan thresholds and reason lists), B3 (provider credentials), B4 (least-privilege
 decision for `pharmacyScope='all'`), B5 (admin bootstrap), B6 (zone identity), B8 (reminder
 consent text) — see `docs/v2/DEPENDENCIES.md` §6 for the consequence of each.
+## Pharmacist portal branch
+
+Implemented the separate pharmacy app and additive shared backend commands. See `docs/pharmacist/README.md`, the eight `v2-pharmacist-phase-*.md` reports and `docs/pharmacist/VALIDATION.md`. Emergency/rider/partial-order/finance/provider/staging dependencies remain explicitly blocked. This source handoff is not a production deployment.

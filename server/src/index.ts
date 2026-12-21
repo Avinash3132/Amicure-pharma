@@ -12,6 +12,7 @@ import { assertProvidersConfiguredInProduction } from "./providers";
 import { registerRazorpayProviderIfConfigured } from "./providers/razorpay";
 import { registerMapsProviderIfConfigured } from "./providers/maps";
 import dns from "node:dns";
+import { pharmacyOrigin } from "./modules/v2/pharmacist/auth";
 import { getPortalMode } from "./config/portal";
 import { assertAdminConfiguration } from "./modules/v2/admin/security";
 
@@ -30,6 +31,7 @@ const port = process.env.PORT || 3000;
 const start = async () => {
   try {
     assertAdminConfiguration();
+    if (getPortalMode() === "pharmacist") pharmacyOrigin();
     // Bind the payment provider before the readiness check: registering the adapter is what
     // makes `assertProvidersConfiguredInProduction` meaningful in a production boot.
     const paymentBound = registerRazorpayProviderIfConfigured();
@@ -53,9 +55,19 @@ const start = async () => {
     logger.info("Connected to MongoDB");
 
     const app = createApp();
-    const httpServer = app.listen(Number(port), getPortalMode() === "admin" ? (process.env.ADMIN_BIND_HOST ?? "127.0.0.1") : "0.0.0.0", () => {
-      logger.info(`Amicure Pharma server listening at http://localhost:${port}`);
-    });
+    const httpServer = app.listen(
+      Number(port),
+      getPortalMode() === "admin"
+        ? (process.env.ADMIN_BIND_HOST ?? "127.0.0.1")
+        : getPortalMode() === "pharmacist"
+          ? (process.env.PHARMACIST_BIND_HOST ?? "127.0.0.1")
+          : "0.0.0.0",
+      () => {
+        logger.info(
+          `Amicure Pharma server listening at http://localhost:${port}`,
+        );
+      },
+    );
 
     // Realtime shares the HTTP server; namespaces are registered per served portal.
     if (getPortalMode() !== "admin") attachRealtime(httpServer);
@@ -64,7 +76,7 @@ const start = async () => {
     registerOrderRealtimeAccess();
 
     // V2 payment holds end on a timer; the sweep is client-agnostic and safe to run concurrently.
-    if (getPortalMode() === "admin") return; // Public/domain workers have their existing owner process.
+    if (["admin", "pharmacist"].includes(getPortalMode())) return; // Public/domain workers have their existing owner process.
     startHoldSweeper();
 
     // V2 reminders fire on a timer; the durable fire key makes concurrent sweeps send once.

@@ -20,6 +20,7 @@ import {
 } from "../../config/portal";
 import { providerReadiness } from "../../providers";
 import { createCustomerRoutes } from "./customer/routes";
+import { createPharmacistRoutes } from "./pharmacist/routes";
 import { createAdminRoutes } from "./admin/routes";
 import { adminIngress } from "./admin/security";
 
@@ -48,7 +49,7 @@ const PORTAL_READINESS: Record<Portal, "CONTRACT_ONLY" | "PARTIAL"> = {
   // Identity, catalog, serviceable stores and store-locked cart shipped; orders, prescriptions,
   // payments and tracking are Phase 4+.
   customer: "PARTIAL",
-  pharmacist: "CONTRACT_ONLY",
+  pharmacist: "PARTIAL",
   rider: "CONTRACT_ONLY",
   admin: "PARTIAL",
 };
@@ -102,6 +103,7 @@ function createFacade(portal: Portal): Router {
     router.use(createCustomerRoutes());
   }
   if (portal === "admin") router.use(createAdminRoutes());
+  if (portal === "pharmacist") router.use(createPharmacistRoutes());
 
   // Isolation surface: echoes the resolved identity so token-portal and prefix-portal
   // mismatches are observable end to end. Portals still on the frozen contract keep this probe;

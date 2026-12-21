@@ -260,6 +260,10 @@ export interface IV2Prescription extends Document {
   reviewedBy: mongoose.Types.ObjectId | null;
   /** Order version the pharmacist reviewed, so a changed order invalidates the approval. */
   reviewedOrderVersion: number | null;
+  reviewedBasketHash?: string;
+  reviewedDatasetVersion?: string;
+  clinicalVerified?: boolean;
+  severeAcknowledged?: boolean;
   expiresAt: Date | null;
   uploadedAt: Date;
   createdAt: Date;
@@ -287,6 +291,7 @@ const V2PrescriptionSchema = new Schema<IV2Prescription>(
     reviewedAt: { type: Date, default: null },
     reviewedBy: { type: Schema.Types.ObjectId, default: null },
     reviewedOrderVersion: { type: Number, default: null },
+    reviewedBasketHash: String, reviewedDatasetVersion: String, clinicalVerified: Boolean, severeAcknowledged: Boolean,
     expiresAt: { type: Date, default: null },
     uploadedAt: { type: Date, required: true },
   },
