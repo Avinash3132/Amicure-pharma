@@ -230,6 +230,8 @@ export function attachRealtime(httpServer: HttpServer): SocketServer {
   attachRedisAdapter(target);
 
   for (const portal of portalsServedByMode(getPortalMode())) {
+    // Private admin currently uses REST polling. Never mount an unaudited admin socket path.
+    if (portal === "admin") continue;
     registerNamespace(target, portal);
   }
 

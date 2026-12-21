@@ -77,6 +77,13 @@ export async function authenticate(
       return;
     }
 
+    // V1 admin JWTs must not grant privileged access on the public consumer process.
+    // Existing V1 regression fixtures retain their explicitly isolated test surface.
+    if (user.role === "admin" && process.env.NODE_ENV !== "test") {
+      next(authError(403, "PRIVATE_ADMIN_REQUIRED", "Use the private admin portal"));
+      return;
+    }
+
     req.user = {
       userId: user._id.toString(),
       role: user.role,

@@ -98,3 +98,10 @@ MIT
 
 ---
 *Built with Claude Code*
+
+## Private admin portal (V2)
+
+A separate app now lives in `apps/admin` and uses the existing shared backend/database.
+Start with [the admin setup guide](docs/admin/README.md), [phase status](docs/admin/PHASE_REPORTS.md)
+and [verification report](docs/admin/VERIFICATION.md). Private deployment infrastructure is required;
+refund/dispatch/cash/emergency integrations retain explicit release gates.

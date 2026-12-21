@@ -7,18 +7,19 @@
   "workspaces": [
     "client",
     "server",
-    "shared"
+    "shared",
+    "apps/admin"
   ],
   "engines": {
     "node": ">=20.0.0",
     "npm": ">=9.0.0"
   },
   "scripts": {
-    "lint": "npm run lint:client && npm run lint:server && npm run lint:shared",
+    "lint": "npm run lint:client && npm run lint:server && npm run lint:shared && npm run lint:admin",
     "lint:client": "eslint client --ext .ts,.tsx",
     "lint:server": "eslint server --ext .ts",
     "lint:shared": "eslint shared --ext .ts",
-    "typecheck": "npm run build:shared && npm run typecheck:client && npm run typecheck:server && npm run typecheck:shared",
+    "typecheck": "npm run build:shared && npm run typecheck:client && npm run typecheck:server && npm run typecheck:shared && npm run typecheck:admin",
     "typecheck:client": "tsc --project client/tsconfig.json --noEmit && tsc --project client/tsconfig.node.json --noEmit",
     "typecheck:server": "tsc --project server/tsconfig.json --noEmit",
     "typecheck:shared": "tsc --project shared/tsconfig.json --noEmit",
@@ -34,7 +35,7 @@
     "test:client": "vitest run client",
     "test:server": "vitest run server",
     "test:shared": "vitest run shared",
-    "build": "npm run build:shared && npm run build:client && npm run build:server",
+    "build": "npm run build:shared && npm run build:client && npm run build:server && npm run build:admin",
     "build:client": "npm --prefix client run build",
     "build:server": "tsc --project server/tsconfig.json",
     "build:shared": "tsc --project shared/tsconfig.json",
@@ -43,7 +44,17 @@
     "dev:server": "tsx watch server/src/index.ts",
     "start": "node server/dist/index.js",
     "prepare": "husky install",
-    "check-brand": "node ./scripts/check-brand.mjs"
+    "check-brand": "node ./scripts/check-brand.mjs",
+    "dev:admin": "npm run dev --workspace @amicure/admin",
+    "dev:admin-api": "node --import tsx scripts/admin-server.ts",
+    "build:admin": "npm run build --workspace @amicure/admin",
+    "typecheck:admin": "npm run typecheck --workspace @amicure/admin",
+    "lint:admin": "npm run lint --workspace @amicure/admin",
+    "admin:bootstrap": "node --import tsx scripts/create-admin.ts",
+    "test:admin": "vitest run server/src/modules/v2/admin",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "zip:admin": "python3 scripts/package-admin.py",
+    "test:admin:browser": "node --import tsx scripts/admin-browser-smoke.ts"
   },
   "dependencies": {
     "concurrently": "^8.2.0",
@@ -53,6 +64,7 @@
     "@types/node": "^20.0.0",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
+    "axe-core": "^4.14.1",
     "eslint": "^8.0.0",
     "eslint-config-prettier": "^9.0.0",
     "eslint-plugin-prettier": "^5.0.0",

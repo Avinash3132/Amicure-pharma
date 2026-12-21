@@ -31,3 +31,4 @@ export * from "./tracking";
 // Frozen by Consumer Phase 6 (V2-C-06).
 export * from "./templates";
 export * from "./ddi";
+export * from "./admin";

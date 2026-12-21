@@ -1,0 +1,29 @@
+name: Private Admin Checks
+on:
+  push:
+    branches: [feature/private-admin-portal]
+  pull_request:
+    branches: [master]
+    paths: ['apps/admin/**', 'server/**', 'shared/**', 'scripts/admin*', 'package*.json', '.github/workflows/admin-ci.yml']
+permissions:
+  contents: read
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MONGOMS_VERSION: '7.0.24'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run check:boundaries
+      - run: npm run test:client && npm run test:shared && npm run test:admin
+      - run: npm run build
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run test:admin:browser

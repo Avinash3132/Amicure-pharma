@@ -20,6 +20,8 @@ import {
 } from "../../config/portal";
 import { providerReadiness } from "../../providers";
 import { createCustomerRoutes } from "./customer/routes";
+import { createAdminRoutes } from "./admin/routes";
+import { adminIngress } from "./admin/security";
 
 /**
  * The `/api/v2` surface.
@@ -48,7 +50,7 @@ const PORTAL_READINESS: Record<Portal, "CONTRACT_ONLY" | "PARTIAL"> = {
   customer: "PARTIAL",
   pharmacist: "CONTRACT_ONLY",
   rider: "CONTRACT_ONLY",
-  admin: "CONTRACT_ONLY",
+  admin: "PARTIAL",
 };
 
 /** Mount point of this router. Facades mount at the remainder of their published prefix. */
@@ -89,6 +91,7 @@ function createFacade(portal: Portal): Router {
     next();
   });
 
+  if (portal === "admin") router.use(adminIngress);
   router.get("/contract", (_req, res) => {
     res.json(contractDescriptor(portal));
   });
@@ -98,6 +101,7 @@ function createFacade(portal: Portal): Router {
   if (portal === "customer") {
     router.use(createCustomerRoutes());
   }
+  if (portal === "admin") router.use(createAdminRoutes());
 
   // Isolation surface: echoes the resolved identity so token-portal and prefix-portal
   // mismatches are observable end to end. Portals still on the frozen contract keep this probe;

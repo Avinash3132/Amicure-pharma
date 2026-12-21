@@ -30,11 +30,6 @@ import { LoginPage } from "@/pages/LoginPage";
 import { HomePage } from "@/pages/HomePage";
 import { SearchPage } from "@/pages/SearchPage";
 import { MedicineDetailPage } from "@/pages/MedicineDetailPage";
-import { AdminMedicinesPage } from "@/pages/AdminMedicinesPage";
-import { AdminPharmaciesPage } from "@/pages/AdminPharmaciesPage";
-import { AdminDashboardPage } from "@/pages/AdminDashboardPage";
-import { AdminOrdersPage } from "@/pages/AdminOrdersPage";
-import { AdminAuditLogsPage } from "@/pages/AdminAuditLogsPage";
 import { ConsoleInventoryPage } from "@/pages/ConsoleInventoryPage";
 import { ConsoleOrdersPage } from "@/pages/ConsoleOrdersPage";
 import { ConsolePrescriptionsPage } from "@/pages/ConsolePrescriptionsPage";
@@ -137,55 +132,7 @@ const router = createBrowserRouter([
     ],
   },
 
-  // ── Admin workspace ──────────────────────────────────────────────────────────
-  {
-    path: "/admin",
-    element: (
-      <RequireAuth allowedRoles={["admin"]}>
-        <ErrorBoundary>
-          <Suspense fallback={<PageLoader />}>
-            <ConsoleLayout />
-          </Suspense>
-        </ErrorBoundary>
-      </RequireAuth>
-    ),
-    children: [
-      { index: true, element: <AdminDashboardPage /> },
-      { path: "dashboard", element: <AdminDashboardPage /> },
-      {
-        path: "medicines",
-        element: (
-          <RequireAuth allowedRoles={["admin"]}>
-            <AdminMedicinesPage />
-          </RequireAuth>
-        ),
-      },
-      {
-        path: "pharmacies",
-        element: (
-          <RequireAuth allowedRoles={["admin"]}>
-            <AdminPharmaciesPage />
-          </RequireAuth>
-        ),
-      },
-      {
-        path: "orders",
-        element: (
-          <RequireAuth allowedRoles={["admin"]}>
-            <AdminOrdersPage />
-          </RequireAuth>
-        ),
-      },
-      {
-        path: "audit",
-        element: (
-          <RequireAuth allowedRoles={["admin"]}>
-            <AdminAuditLogsPage />
-          </RequireAuth>
-        ),
-      },
-    ],
-  },
+  // Private admin is deployed independently from apps/admin.
 
   // ── 404 ─────────────────────────────────────────────────────────────────────
   {

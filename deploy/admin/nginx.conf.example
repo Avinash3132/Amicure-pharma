@@ -1,0 +1,26 @@
+# REFERENCE ONLY. Bind an actual VPN interface, configure DNS/TLS and replace paths/CIDR.
+# Public proxy must NEVER forward /api/v2/admin or serve apps/admin/dist.
+server {
+    listen 10.8.0.1:443 ssl;
+    server_name admin.internal.example;
+    ssl_certificate /etc/ssl/amicure/admin.crt;
+    ssl_certificate_key /etc/ssl/amicure/admin.key;
+    allow 10.8.0.0/24;
+    deny all;
+    root /srv/amicure/apps/admin/dist;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    add_header Cache-Control "no-store" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" always;
+    location /api/v2/admin/ {
+        proxy_pass http://127.0.0.1:4001;
+        proxy_set_header Host admin.internal.example;
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Forwarded-Host "";
+        client_max_body_size 1m;
+    }
+    location /api/ { return 404; }
+    location / { try_files $uri $uri/ /index.html; }
+}

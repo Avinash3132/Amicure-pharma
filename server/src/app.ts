@@ -3,6 +3,7 @@ import helmet from "helmet";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
+import { v2ErrorHandler } from "./middleware/v2-error-handler";
 import { errorHandler } from "./middleware/error-handler";
 import { requestId } from "./middleware/request-id";
 import { checkRedisReady } from "./lib/redis";
@@ -19,6 +20,8 @@ import adminRouter from "./modules/admin/routes";
 import auditRouter from "./modules/audit/routes";
 import notificationRouter from "./modules/notifications/routes";
 import { createV2Router } from "./modules/v2/routes";
+import { getPortalMode } from "./config/portal";
+import { adminIngress } from "./modules/v2/admin/security";
 
 /**
  * Express application factory.
@@ -30,11 +33,20 @@ import { createV2Router } from "./modules/v2/routes";
 
 export function createApp(): Express {
   const app = express();
+  app.disable("x-powered-by");
+  // Admin is a separate private ingress of the same backend; never expose legacy surfaces there.
+  if (getPortalMode() === "admin") {
+    app.use(adminIngress);
+    app.use((req, res, next) => {
+      if (req.path.startsWith("/api/v1")) { res.status(404).json({ error: { code: "NOT_FOUND", message: "Not found", details: [] } }); return; }
+      next();
+    });
+  }
 
   app.use(requestId);
   app.use(
     helmet({
-      contentSecurityPolicy: {
+      contentSecurityPolicy: getPortalMode() === "admin" ? { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'"], connectSrc: ["'self'"], frameAncestors: ["'none'"], objectSrc: ["'none'"] } } : {
         directives: {
           defaultSrc: ["'self'"],
           connectSrc: ["'self'", "https://api.razorpay.com"],
@@ -51,13 +63,14 @@ export function createApp(): Express {
 
   app.use(
     cors({
-      origin: process.env.CORS_ORIGIN || "http://localhost:5173",
+      origin: getPortalMode() === "admin" ? false : (process.env.CORS_ORIGIN || "http://localhost:5173"),
       credentials: true,
     }),
   );
 
   app.use(
     express.json({
+      limit: getPortalMode() === "admin" ? "1mb" : "100kb",
       verify: (req: any, _res, buf) => {
         req.rawBody = buf; // Preserve raw body for Razorpay webhook signature verification
       },
@@ -95,8 +108,11 @@ export function createApp(): Express {
   app.use("/api/v1/delivery", deliveryRouter);
   app.use("/api/v1/payments", paymentRouter);
   app.use("/api/v1/prescriptions", prescriptionRouter);
-  app.use("/api/v1/admin", adminRouter);
-  app.use("/api/v1/audit", auditRouter);
+  // Legacy privileged routes are available only with an explicit local migration switch.
+  if (process.env.NODE_ENV !== "production" && process.env.ENABLE_LEGACY_ADMIN === "true") {
+    app.use("/api/v1/admin", adminIngress, adminRouter);
+    app.use("/api/v1/audit", adminIngress, auditRouter);
+  }
   app.use("/api/v1/notifications", notificationRouter);
 
   // ─── API v2 (portal facades) ───────────────────────────────────────────────
@@ -107,7 +123,7 @@ export function createApp(): Express {
 
   // ─── Error Handling ────────────────────────────────────────────────────────
 
-  app.use(errorHandler);
+  app.use(getPortalMode() === "admin" ? v2ErrorHandler : errorHandler);
 
   return app;
 }
