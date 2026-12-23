@@ -20,6 +20,7 @@ import {
 } from "../../config/portal";
 import { providerReadiness } from "../../providers";
 import { createCustomerRoutes } from "./customer/routes";
+import { createRiderRoutes } from "./rider/routes";
 
 /**
  * The `/api/v2` surface.
@@ -47,7 +48,7 @@ const PORTAL_READINESS: Record<Portal, "CONTRACT_ONLY" | "PARTIAL"> = {
   // payments and tracking are Phase 4+.
   customer: "PARTIAL",
   pharmacist: "CONTRACT_ONLY",
-  rider: "CONTRACT_ONLY",
+  rider: "PARTIAL",
   admin: "CONTRACT_ONLY",
 };
 
@@ -97,6 +98,8 @@ function createFacade(portal: Portal): Router {
   // (docs/v2/ROUTE-MAP.md §4.1), so it mounts before the isolation echo below.
   if (portal === "customer") {
     router.use(createCustomerRoutes());
+  } else if (portal === "rider") {
+    router.use(createRiderRoutes());
   }
 
   // Isolation surface: echoes the resolved identity so token-portal and prefix-portal
