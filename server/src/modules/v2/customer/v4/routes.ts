@@ -1,3 +1,4 @@
+import {patientGovernance} from "../../../v4/patient";
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
 import {
@@ -107,7 +108,7 @@ export function createCustomerV4Routes(): Router {
   router.get("/contract", (_req, res) => {
     res.json({
       contractVersion: V4_CONTRACT_VERSION,
-      foundationStatus: "ADMIN_V4_CONTRACT_MISSING_LOCAL_ADAPTER",
+      foundationStatus: "SHARED_SIMULATION_ONLY",
       emergencyNumber: V4_EMERGENCY_NUMBER,
       features: getV4FeatureDescriptors(),
       reviewedEmergencyCopy: V4_REVIEWED_EMERGENCY_COPY,
@@ -128,6 +129,7 @@ export function createCustomerV4Routes(): Router {
 
   // Strict patient authentication + role & portal isolation for all endpoints below
   router.use(authenticateV4Customer);
+  router.use(patientGovernance());
 
   // ── Emergency Passport & Scoped Consents (/care/passport) ─────────────────
   router.get(

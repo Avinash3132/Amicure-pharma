@@ -30,7 +30,7 @@ export async function startInMemoryMongo(): Promise<MongoMemoryServer> {
       const server = await MongoMemoryServer.create({
         binary: { version: BINARY_VERSION },
         // Windows + on-access AV makes the first mongod boot slower than the 10s default.
-        instance: { dbName: "amicure_test", launchTimeout: LAUNCH_TIMEOUT_MS },
+        instance: { dbName: "amicure_test", launchTimeout: LAUNCH_TIMEOUT_MS, args: ["--nounixsocket"] },
       });
       await mongoose.connect(server.getUri("amicure_test"));
       return server;

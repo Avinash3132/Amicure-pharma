@@ -12,6 +12,7 @@ export interface IMedicine extends Document {
   ddiCovered: boolean;
   status: "active" | "retired";
   isTestData: boolean;
+  adminProvenance?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -29,6 +30,7 @@ const MedicineSchema = new Schema<IMedicine>(
     ddiCovered: { type: Boolean, default: false },
     status: { type: String, enum: ["active", "retired"], default: "active" },
     isTestData: { type: Boolean, default: false },
+    adminProvenance: { type: String, maxlength: 300 },
   },
   { timestamps: true }
 );

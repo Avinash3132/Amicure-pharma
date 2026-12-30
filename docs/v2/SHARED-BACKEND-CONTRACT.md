@@ -311,3 +311,7 @@ single HTTP server; port 4000 is the documented port for a `PORTAL_MODE`-scoped 
   coding sessions against the shared backend.
 - Names in `shared/src/v2` are canonical once this document is frozen. A later portal reads them;
   it does not redefine them.
+
+## Addendum: v2-pharmacist-1
+
+Compatible pharmacy extension: see [Pharmacist API](../pharmacist/API.md). Existing V2 commerce/catalog/inventory/slots remain authoritative. New portal account/session/application/lease/receipt/shortage/normal-leg records and additive prescription review metadata do not redefine checkout or payment authority. Session-aware pharmacist API replaces the Phase-2 identity echo; its socket namespace is disabled pending session lifecycle checks. Admin-only credential approval is separate from clinical prescription decisions.

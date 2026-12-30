@@ -97,3 +97,11 @@ Rules: light `secondary` and dark `accent` are never used for body text or small
 ---
 
 *This file is the single source of truth for all architecture, UX and product decisions made during the 10-phase build. Add new entries with date, ID, and rationale. Never silently drop a MUST requirement.*
+## Pharmacist implementation decisions
+
+- Separate `apps/pharmacist`, same server/shared source and database; pharmacist facade process owns no duplicate domain sweepers.
+- Approved pharmacy and independently approved clinical role are different checks. Staff never self-promote; private super_admin approves registration through an audited handoff. Additive legacy migration withholds clinical privileges and rejects missing/global store scope.
+- Keep existing consumer reservation-before-review behavior; transactional shared pharmacist commands bind approval to the current basket. Do not change payment/consumer ownership or silently migrate prior reviews.
+- REST polling is shipped; unrevocable token-only pharmacist sockets are disabled. Emergency, partial fulfilment, shortage public rollout and rider handover remain blocked pending owning contracts and Guide rules.
+- Receipt storage excludes invitation secrets. Reinviting a pending member rotates the one-time link; other statuses cannot be reactivated this way.
+- Plain React forms and CSS retain existing lightweight app conventions instead of adding redundant form/state/UI dependencies; shared Zod validates the API. Font names have local fallbacks.

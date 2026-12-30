@@ -1,3 +1,4 @@
+import {saveCustody} from "../../v4/readiness";
 import { createHash, timingSafeEqual } from "crypto";
 import mongoose, { Schema, type Document } from "mongoose";
 import { PortalError } from "@amicure/shared";
@@ -254,7 +255,7 @@ export async function verifyPickupCode(
     delivery.state = "PICKED_UP";
   }
   delivery.version += 1;
-  await delivery.save();
+  await saveCustody(delivery,delivery.version-1);
 
   return toRiderDeliveryDto(delivery);
 }
@@ -301,7 +302,7 @@ export async function completeDeliveryWithOtp(
   delivery.state = "DELIVERED";
   delivery.deliveredAt = new Date();
   delivery.version += 1;
-  await delivery.save();
+  await saveCustody(delivery,delivery.version-1);
 
   await V2RiderAvailability.updateOne(
     { riderId },

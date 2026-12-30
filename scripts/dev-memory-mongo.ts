@@ -164,11 +164,10 @@ async function main(): Promise<void> {
   process.env.NODE_ENV ??= "development";
   process.env.PORT ??= "3000";
 
-  // Vite's `/api` proxy rewrites the Host header to the API target (`localhost:3000`), and
-  // portal identity is resolved from Host. Without this the browser's `/api/v2` calls would
-  // 404 even though a direct `localhost:5173` call resolves to the customer portal.
+  // Preserve the portal hosts through Vite. Direct API calls default to customer.
   process.env.PORTAL_HOST_MAP ??= JSON.stringify({
     "localhost:5173": "customer",
+    "localhost:5175": "rider",
     "localhost:3000": "customer",
   });
 

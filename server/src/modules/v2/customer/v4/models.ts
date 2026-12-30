@@ -412,6 +412,7 @@ export const V4EligibilityCheck = mongoose.model<IV4EligibilityCheck>(
 );
 
 export interface IV4InsuranceClaim extends Document {
+  partnerId?:string;
   patientId: string;
   idempotencyKey: string;
   eligibilityCheckId: string;
@@ -428,6 +429,7 @@ export interface IV4InsuranceClaim extends Document {
 
 const V4InsuranceClaimSchema = new Schema<IV4InsuranceClaim>(
   {
+    partnerId:String,
     patientId: { type: String, required: true, index: true },
     idempotencyKey: { type: String, required: true },
     eligibilityCheckId: { type: String, required: true },

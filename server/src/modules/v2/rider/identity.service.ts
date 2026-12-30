@@ -1,7 +1,6 @@
 import { createHash, randomInt, randomUUID, timingSafeEqual } from "crypto";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import {
-  ACCESS_TOKEN_TTL_SECONDS,
   CUSTOMER_MAX_OTP_ATTEMPTS,
   CUSTOMER_OTP_LENGTH,
   CUSTOMER_OTP_LOCKOUT_MINUTES,
@@ -132,9 +131,9 @@ function issueRiderTokens(rider: IV2Rider, sid: string) {
   );
 
   return {
-    accessToken,
+    accessToken: accessToken.token,
     refreshToken,
-    expiresInSeconds: ACCESS_TOKEN_TTL_SECONDS[RIDER_PORTAL],
+    expiresInSeconds: accessToken.expiresInSeconds,
   };
 }
 
@@ -225,10 +224,14 @@ export async function rotateRiderRefreshToken(rawToken: string) {
     throw new PortalError("PORTAL_MISMATCH", "Invalid refresh token portal.");
   }
 
-  const session = await V2RiderSession.findOne({
-    refreshTokenHash: hashToken(rawToken),
-    revokedAt: { $exists: false },
-  });
+  const session = await V2RiderSession.findOneAndUpdate(
+    {
+      refreshTokenHash: hashToken(rawToken),
+      revokedAt: { $exists: false },
+      expiresAt: { $gt: new Date() },
+    },
+    { $set: { revokedAt: new Date() } },
+  );
   if (!session || session.expiresAt.getTime() <= Date.now()) {
     throw new PortalError("UNAUTHENTICATED", "Session expired or revoked.");
   }
@@ -237,9 +240,6 @@ export async function rotateRiderRefreshToken(rawToken: string) {
   if (!rider) {
     throw new PortalError("UNAUTHENTICATED", "Rider account not found.");
   }
-
-  session.revokedAt = new Date();
-  await session.save();
 
   const tokens = issueRiderTokens(rider, session.sid);
   await V2RiderSession.create({

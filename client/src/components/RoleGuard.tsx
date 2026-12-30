@@ -63,7 +63,7 @@ export function getRoleDashboard(role: UserRole): string {
     case "pharmacist":
       return "/console/prescriptions";
     case "admin":
-      return "/admin";
+      return "/";
     default:
       return "/";
   }

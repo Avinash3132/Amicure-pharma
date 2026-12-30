@@ -32,6 +32,7 @@ import { Inventory } from "../inventory/model";
 import { Pharmacy } from "../pharmacies/model";
 import { User, type IUser } from "../users/model";
 import { Order } from "../orders/model";
+import { AuditRecord } from "../audit/model";
 
 const JWT_SECRET = "v1-golden-path-secret";
 
@@ -275,8 +276,9 @@ describe("Golden path E2E (V1-901)", () => {
       .get("/api/v1/audit")
       .query({ limit: 200 })
       .set("Authorization", bearer(admin));
-    expect(audit.status).toBe(200);
-    const actions = new Set(audit.body.data.map((row: { action: string }) => row.action));
+    expect(audit.status).toBe(404); // Audit HTTP is now private-admin only.
+    const auditRows = await AuditRecord.find().select("action").lean();
+    const actions = new Set(auditRows.map(row => row.action));
     for (const action of [
       "order.created",
       "prescription.uploaded",

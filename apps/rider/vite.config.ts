@@ -43,7 +43,7 @@ function riderDevAuthMock(): Plugin {
     apply: "serve",
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        if (process.env.VITE_DEV_AUTH_MOCK === "off") {
+        if (process.env.VITE_DEV_AUTH_MOCK !== "on") {
           next();
           return;
         }
@@ -144,7 +144,6 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
-      "@amicure/shared": path.resolve(__dirname, "../../shared/src/index.ts"),
     },
   },
   server: {
@@ -152,11 +151,12 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       "/api": {
-        target: "http://localhost:4000",
-        changeOrigin: true,
+        target: process.env.RIDER_API_TARGET ?? "http://127.0.0.1:3000",
+        changeOrigin: false,
       },
       "/socket.io": {
-        target: "http://localhost:4000",
+        target: process.env.RIDER_API_TARGET ?? "http://127.0.0.1:3000",
+        changeOrigin: false,
         ws: true,
       },
     },

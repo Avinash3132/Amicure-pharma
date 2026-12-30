@@ -163,7 +163,7 @@ const V3OcrJobSchema = new Schema<IV3OcrJob>(
   },
   { timestamps: true },
 );
-export const V3OcrJob = mongoose.model<IV3OcrJob>("V3OcrJob", V3OcrJobSchema);
+export const V3OcrJob = mongoose.model<IV3OcrJob>("TrainingV3OcrJob", V3OcrJobSchema);
 
 // ─── Knowledge Corpus, Assistant Sessions & Handoff Tickets ──────────────────
 
@@ -331,7 +331,7 @@ const V3ChatMessageSchema = new Schema<IV3ChatMessage>(
   { timestamps: true },
 );
 V3ChatMessageSchema.index({ threadId: 1, clientMessageId: 1 }, { unique: true });
-export const V3ChatMessage = mongoose.model<IV3ChatMessage>("V3ChatMessage", V3ChatMessageSchema);
+export const V3ChatMessage = mongoose.model<IV3ChatMessage>("TrainingV3ChatMessage", V3ChatMessageSchema);
 
 // ─── Doctor Verification, Consultations & E-Prescriptions ────────────────────
 
@@ -422,7 +422,7 @@ const V3ConsultationSchema = new Schema<IV3Consultation>(
   },
   { timestamps: true },
 );
-export const V3Consultation = mongoose.model<IV3Consultation>("V3Consultation", V3ConsultationSchema);
+export const V3Consultation = mongoose.model<IV3Consultation>("TrainingV3Consultation", V3ConsultationSchema);
 
 export interface IV3DoctorEPrescription extends Document {
   patientId: string;
@@ -565,7 +565,7 @@ const V3ConsentGrantSchema = new Schema<IV3ConsentGrant>(
   },
   { timestamps: true },
 );
-export const V3ConsentGrant = mongoose.model<IV3ConsentGrant>("V3ConsentGrant", V3ConsentGrantSchema);
+export const V3ConsentGrant = mongoose.model<IV3ConsentGrant>("TrainingV3ConsentGrant", V3ConsentGrantSchema);
 
 export interface IV3AbhaLink extends Document {
   patientId: string;

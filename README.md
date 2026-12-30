@@ -1,151 +1,49 @@
 # Amicure Pharma
 
-## About Amicure Pharma
+This repository owns the consumer app, the Express API and the shared contracts for all four portals. The API integrates the V4 admin and pharmacist work from `aa0804e` with the customer and rider baseline. Use one migrated MongoDB replica set and Redis for coordinated development. Separate training demos create disposable data and cannot exchange orders.
 
-**Amicure Pharma** is a hyperlocal healthcare and pharmacy platform built for India. It connects patients, licensed local pharmacies, registered pharmacists, and delivery partners on a single unified system to make medicine ordering, prescription verification, and essential care fast, safe, and accessible.
+| Portal | UI source | Local browser | API prefix |
+| --- | --- | --- | --- |
+| Consumer | `client/` | http://localhost:5173 | `/api/v2/customer` |
+| Pharmacist | [Pharmacist](https://github.com/ARSHIL20/Amicure-Pharma-Pharmacist) | http://localhost:5174 | `/api/v2/pharmacist` |
+| Delivery | [Delivery](https://github.com/ARSHIL20/Amicure-Pharma-Delivery) | http://localhost:5175 | `/api/v2/rider` |
+| Admin | [Admin](https://github.com/Avinash3132/Amicure-pharma-admin) | http://localhost:5176 | `/api/v2/admin` |
 
-Designed with clinical safety and reliability at its core, Amicure Pharma enforces pharmacist-verified dispensing, drug-interaction checks, and role-isolated portals across web and mobile-first experiences.
+The copies in `apps/` support local integration checks. Use the dedicated portal repositories for independent UI changes. Until the partner repositories have the standalone fixes, use the local copies here. The public consumer router excludes admin pages.
 
----
+## Build and verify
 
-## Platform Websites
+Use Node.js 22.13 or later and npm. From the repository root, run
 
-| Website | Workspace | Description |
-| --- | --- | --- |
-| **Customer Website** | `client/` | Medicine ordering, prescription upload, order tracking, and healthcare companion. |
-| **Pharmacist Console** | `client/` (`/console`) | Prescription verification, order fulfillment, and inventory management. |
-| **Admin Dashboard** | `client/` (`/admin`) | Pharmacy onboarding, catalog management, order oversight, and audit logs. |
-| **Delivery Partner Website (PWA)** | `apps/rider/` | Rider onboarding, assigned deliveries, handover verification, and earnings. |
-
----
-
-## System Architecture
-
-```mermaid
-flowchart LR
-  subgraph Websites["Portal Websites"]
-    C["Customer Website (client/)"]
-    PH["Pharmacist Console (/console)"]
-    AD["Admin Dashboard (/admin)"]
-    R["Delivery Partner PWA (apps/rider/)"]
-  end
-
-  subgraph Shared["Shared Contracts (shared/)"]
-    S["Zod Schemas, DTOs & Feature Flags"]
-  end
-
-  subgraph Server["Modular Monolith API (server/)"]
-    P["Host Portal Context & Auth"]
-    API["/api/v1, /api/v2, /api/v3"]
-  end
-
-  subgraph Data["Data & Storage"]
-    M[("MongoDB")]
-    RD[("Redis")]
-    ST["Private Object Storage"]
-  end
-
-  C --> P
-  PH --> P
-  AD --> P
-  R --> P
-  C -.-> S
-  R -.-> S
-  P --> API
-  API --> M
-  API --> RD
-  API --> ST
+```sh
+npm ci
+npm run build
+npm run check:boundaries
+npm run typecheck
+npm test
+npm --prefix apps/rider ci
+npm --prefix apps/rider run build
 ```
 
----
+The root build compiles shared contracts, the consumer, the API and both staff reference apps. It also checks that plain Node can load the compiled Express app in each portal mode. The rider PWA has its own lockfile. Tests use temporary MongoDB instances. Set MONGOMS_SYSTEM_BINARY to an available compatible mongod if downloads are restricted. Start Redis locally to exercise distributed rate limiting.
 
-## Tech Stack
+## Development
 
-- **Frontend:** React 18, Vite, TypeScript, Tailwind CSS, Zustand, TanStack Query
-- **Backend:** Node.js, Express, TypeScript, Mongoose (MongoDB), ioredis (Redis), Socket.IO, JWT
-- **Shared Contracts:** Zod (`@amicure/shared`)
-- **Testing & Quality:** Vitest, Supertest, `mongodb-memory-server`, Playwright, `axe-core`, ESLint, Prettier
-- **Infrastructure:** Docker, Docker Compose, GitHub Actions
+Copy `.env.example` to `.env` and configure only local values. Never commit credentials. Run `npm run build:shared` first. Use `npm run dev:server` with a persistent database or `npx tsx scripts/dev-memory-mongo.ts` for a disposable catalog. Run `npm run dev:client` in another terminal with VITE_DEV_AUTH_MOCK=off to use the API. The rider UI runs with `npm --prefix apps/rider run dev`. The rider preview mock is opt-in through VITE_DEV_AUTH_MOCK=on.
 
----
+For isolated synthetic walkthroughs, run `npm run demo:pharmacist:v4` or `npm run demo:admin:v4`. For a shared database configure the examples in `deploy/admin` and `deploy/pharmacist` and run the separate `dev:admin-api` and `dev:pharmacist-api` scripts. Keep each browser's original Host header when proxying the API and Socket.IO.
 
-## Project Structure
+## Operational limits
 
-```text
-├── apps/rider/    # Delivery Partner PWA
-├── client/        # Customer Website, Pharmacist Console & Admin Dashboard
-├── server/        # Express modular monolith API
-├── shared/        # Shared Zod schemas, DTOs, and feature flags
-├── scripts/       # Dev runners, seeders, brand check & Playwright E2E
-└── docs/          # Design spec, phase reports & progress tracking
-```
+Production requires an explicit PORTAL_HOST_MAP, separate PORTAL_MODE processes, independent keys, private admin access, and configured services. A local demo does not establish private network access. Do not expose the admin UI or API publicly. The general server startup guard still requires working provider registrations, including storage and notifications. Credentials alone cannot install those adapters. Use synthetic data until integrations and operational controls are verified.
 
----
-
-## Prerequisites
-
-- **Node.js** >= 20.0.0
-- **npm** >= 9.0.0
-- **Docker & Docker Compose** (optional for local MongoDB/Redis/MinIO)
-
----
-
-## Local Setup & Running
-
-1. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-2. **Configure environment variables**
-   Copy `.env.example` to `.env` and fill in your local development values. Never commit `.env` or real credentials.
-
-3. **Start locally (in-memory MongoDB)**
-   ```bash
-   # Terminal 1: Start API
-   npx tsx scripts/dev-memory-mongo.ts
-
-   # Terminal 2: Start Customer / Console / Admin frontend (http://localhost:5173)
-   npm run dev:client
-
-   # Terminal 3 (optional): Start Delivery Partner PWA (http://localhost:5175)
-   npm --prefix apps/rider run dev
-   ```
-
-4. **Start with Docker Compose**
-   ```bash
-   docker-compose up -d
-   npm run dev
-   ```
-
----
-
-## Available Scripts
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start client and server in development mode |
-| `npm run dev:client` | Start the Vite frontend dev server |
-| `npm run dev:server` | Start the Express backend in watch mode |
-| `npm run lint` | Run ESLint across all workspaces |
-| `npm run typecheck` | Run TypeScript type checking across all workspaces |
-| `npm run test` | Run Vitest suites (`client`, `server`, `shared`) |
-| `npm run test:browser` | Run Playwright + `axe-core` E2E suite |
-| `npm run test:browser:v4` | Run V4 Consumer Playwright + `axe-core` E2E suite |
-| `npm run build` | Build `shared`, `client`, and `server` for production |
-| `npm run check-brand` | Verify no retired brand names or leaked keys exist |
-
----
-
-## Documentation
-
-- [UI/UX Design Specification](docs/UI-UX-DESIGN-SPEC.md)
-- [Project Progress & Phase Tracking](docs/PROGRESS.md)
-- [V4 Consumer Portal Handover](docs/v4/CONSUMER.md)
-- [V4 Rider Logistics Handover](docs/v4/RIDER.md)
-
----
+- [Consumer V4](docs/v4/CONSUMER.md)
+- [Pharmacist V4](docs/v4/PHARMACIST.md)
+- [Delivery V4](docs/v4/RIDER.md)
+- [Admin V4](docs/v4/ADMIN.md)
+- [Admin runbook](docs/admin/RUNBOOK.md)
+- [Shared backend contract](docs/v2/SHARED-BACKEND-CONTRACT.md)
 
 ## License
 
-This project is licensed under the **MIT License**.
+MIT

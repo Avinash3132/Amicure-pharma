@@ -95,7 +95,10 @@ export const DeliveriesPage: React.FC = () => {
 
   const handlePickupVerify = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!delivery) return;
+    if (!delivery || delivery.readinessState !== "READY_FOR_PICKUP") return;
+    const nextStop = delivery.stops.filter(s => !s.pickupVerified)
+      .sort((a, b) => a.stopIndex - b.stopIndex)[0];
+    if (!nextStop) return;
     setBusy(true);
     setError(null);
     try {
@@ -103,7 +106,7 @@ export const DeliveriesPage: React.FC = () => {
         `/deliveries/${delivery.deliveryId}/pickup-verify`,
         {
           method: "POST",
-          body: JSON.stringify({ stopIndex: 0, code: pickupCode }),
+          body: JSON.stringify({ stopIndex: nextStop.stopIndex, code: pickupCode }),
         }
       );
       setDelivery(updated);
@@ -278,7 +281,7 @@ export const DeliveriesPage: React.FC = () => {
               </button>
             )}
 
-            {delivery.state === "AT_PHARMACY" && (
+            {delivery.state === "AT_PHARMACY" && delivery.readinessState === "READY_FOR_PICKUP" && (
               <form onSubmit={handlePickupVerify} className="space-y-3 pt-1">
                 <input
                   type="text"

@@ -9,7 +9,6 @@ import {
   PortalError,
   type Portal,
 } from "@amicure/shared";
-import { authenticatePortal } from "../../middleware/portal-auth";
 import { portalContext } from "../../middleware/portal-context";
 import { v2ErrorHandler } from "../../middleware/v2-error-handler";
 import {
@@ -20,19 +19,16 @@ import {
 } from "../../config/portal";
 import { providerReadiness } from "../../providers";
 import { createCustomerRoutes } from "./customer/routes";
+import { createPharmacistRoutes } from "./pharmacist/routes";
+import { createAdminRoutes } from "./admin/routes";
+import { adminIngress } from "./admin/security";
 import { createRiderRoutes } from "./rider/routes";
 
 /**
  * The `/api/v2` surface.
  *
- * One process serves every portal, but a request can only reach the facade for the portal its
- * Host header resolves to *and* whose API prefix it used. The admin facade is additionally gated
- * on a private ingress, so a public deployment cannot expose admin routes even if
- * `PORTAL_MODE=all` is set by mistake.
- *
- * The shared contract itself was frozen in Phase 2; feature endpoints are additive and arrive
- * with their owning phase. The customer surface is mounted in Phase 3 (V2-C-03); every other
- * portal still answers an explicit NOT_FOUND rather than a fabricated success.
+ * Each portal has real handlers. Production processes select one portal and
+ * resolve its trusted host before dispatch. Admin also requires private ingress.
  *
  * Contract: docs/v2/SHARED-BACKEND-CONTRACT.md
  */
@@ -44,12 +40,10 @@ export const V2_CONTRACT_VERSION = "v2-phase2";
  * frozen contract (still `v2-phase2`) from the implemented surface.
  */
 const PORTAL_READINESS: Record<Portal, "CONTRACT_ONLY" | "PARTIAL"> = {
-  // Identity, catalog, serviceable stores and store-locked cart shipped; orders, prescriptions,
-  // payments and tracking are Phase 4+.
   customer: "PARTIAL",
-  pharmacist: "CONTRACT_ONLY",
+  pharmacist: "PARTIAL",
   rider: "PARTIAL",
-  admin: "CONTRACT_ONLY",
+  admin: "PARTIAL",
 };
 
 /** Mount point of this router. Facades mount at the remainder of their published prefix. */
@@ -90,30 +84,18 @@ function createFacade(portal: Portal): Router {
     next();
   });
 
+  if (portal === "admin") router.use(adminIngress);
   router.get("/contract", (_req, res) => {
     res.json(contractDescriptor(portal));
   });
 
-  // The customer facade (Phase 3, V2-C-03) owns `/me` as the profile endpoint
-  // (docs/v2/ROUTE-MAP.md §4.1), so it mounts before the isolation echo below.
-  if (portal === "customer") {
-    router.use(createCustomerRoutes());
-  } else if (portal === "rider") {
-    router.use(createRiderRoutes());
-  }
-
-  // Isolation surface: echoes the resolved identity so token-portal and prefix-portal
-  // mismatches are observable end to end. Portals still on the frozen contract keep this probe;
-  // for the customer the real handlers above answer first.
-  router.get("/me", authenticatePortal, (req, res) => {
-    const identity = req.portalIdentity!;
-    res.json({
-      portal: identity.portal,
-      userId: identity.userId,
-      role: identity.role,
-      sessionId: identity.sessionId,
-    });
-  });
+  const routes = {
+    customer: createCustomerRoutes,
+    rider: createRiderRoutes,
+    pharmacist: createPharmacistRoutes,
+    admin: createAdminRoutes,
+  };
+  router.use(routes[portal]());
 
   // Deny by default: an unimplemented or unknown route is an explicit miss, never a stub.
   router.use((req, _res, next) => {

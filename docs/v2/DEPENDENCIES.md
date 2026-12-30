@@ -118,3 +118,17 @@ Last updated: 2026-11-30 (Consumer Phase 8 integration & client behavioral layer
 - Register unbound providers instead of importing an SDK directly.
 - Register a migration with `registerMigration` rather than mutating data ad hoc.
 - Flip a row above to `IMPLEMENTED`/`VERIFIED` only with the evidence named in the row.
+
+## Admin branch supplement — 2026-12-19
+
+The admin facade is now PARTIAL: independent frontend, invitation/TOTP/session persistence,
+shared catalog/pharmacy governance, minimized order/payment supervision, audit and zone controls.
+See `../admin/PHASE_REPORTS.md` and `../admin/CONTRACT.md`. The historical CONTRACT_ONLY row
+above describes the consumer baseline, not this branch's current admin implementation.
+Rider governance, cash settlements, emergency sourcing and shortage aggregation remain blocked.
+Refund/cancellation execution remains blocked; current requests record review intent only.
+Production ingress/provider/security/retention approval is not implied by code or test completion.
+
+## Pharmacist portal handoff
+
+Locally implemented and tested: scoped sessions/onboarding, inventory versions/reservation protection, leased prescription review, transactional normal acceptance/packing/rejection, audit, REST recovery, shortage aggregate replay. CONTRACT_ONLY/BLOCKED: automatic stock-conflict feed, public shortage feed, emergency sourcing, rider pickup/ETA/COD, customer-consented partial fulfilment, refund execution. Real SMS/private storage, licensed clinical dataset, Guide rules, production provider/staging/device verification remain BLOCKED. See [phase reports](../PHASE-REPORTS/v2-pharmacist-phase-08.md) and [runbook](../pharmacist/README.md).

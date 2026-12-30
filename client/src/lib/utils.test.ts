@@ -50,7 +50,7 @@ describe("Client Utils", () => {
       expect(getRoleDashboard("customer")).toBe("/");
       expect(getRoleDashboard("pharmacy_staff")).toBe("/console/orders");
       expect(getRoleDashboard("pharmacist")).toBe("/console/prescriptions");
-      expect(getRoleDashboard("admin")).toBe("/admin");
+      expect(getRoleDashboard("admin")).toBe("/");
     });
   });
 });

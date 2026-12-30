@@ -20,7 +20,7 @@ import { isProduction, optionalEnv } from "../../../../config/env";
 export function isV4FlagEnabled(flag: V4ConsumerFlag): boolean {
   if (isProduction()) {
     // Require explicit verified external configuration + opt-in in production.
-    return optionalEnv(flag) === "true" && optionalEnv("V4_PRODUCTION_PARTNERS_VERIFIED") === "true";
+    return false;
   }
 
   const perFlag = optionalEnv(flag);
@@ -36,7 +36,7 @@ export function getV4FlagMode(flag: V4ConsumerFlag): V4Mode {
   const enabled = isV4FlagEnabled(flag);
   if (!enabled) return "disabled";
   if (isProduction()) return "production";
-  if (optionalEnv(`${flag}_SANDBOX`) === "true") return "sandbox";
+
   return "local_simulation";
 }
 
