@@ -26,7 +26,6 @@ import {
   OcrJob,
   RxRevision,
   Rollout,
-  ClinicalAccess,
 } from "./models";
 import { healthFoundationMigration } from "./migration";
 import {

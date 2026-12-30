@@ -1,7 +1,7 @@
 import { clinicalTransaction } from "./transaction";
 import mongoose, { type ClientSession } from "mongoose";
 import { randomUUID } from "node:crypto";
-import { consentScope, PortalError } from "@amicure/shared";
+import { consentScope } from "@amicure/shared";
 import { V2Order, V2Prescription } from "../../v2/orders/models";
 import { PharmacyAccount } from "../../v2/pharmacist/models";
 import { basketHash } from "../../v2/pharmacist/service";
