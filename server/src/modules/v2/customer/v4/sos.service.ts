@@ -142,24 +142,20 @@ export async function createSosIncident(
   const chosenContacts = (passport?.familyContacts ?? []).filter((c) => selectedIds.has(c.contactId));
 
   // Family alerts NEVER include passport data, and fail/warn honestly when SMS gateway absent.
-  const hasSmsGateway = Boolean(optionalEnv("SMS_API_KEY"));
+
   const familyAlerts = chosenContacts.map((contact) => ({
     contactId: contact.contactId,
     contactName: contact.name,
     status:
       !isProduction() && optionalEnv("V4_SIMULATE_FAMILY_ALERT_OK") === "true"
         ? ("SENT" as const)
-        : hasSmsGateway
-          ? ("SENT" as const)
-          : ("FAILED" as const),
+        : ("FAILED" as const),
     includedLocation: input.familyLocationConsent,
     passportAttached: false as const,
     detail:
       !isProduction() && optionalEnv("V4_SIMULATE_FAMILY_ALERT_OK") === "true"
         ? "Local simulation alert dispatched without clinical passport."
-        : hasSmsGateway
-          ? "Emergency SMS dispatched without clinical passport."
-          : "SMS gateway unavailable; inform contact directly by phone.",
+        : "SMS gateway unavailable; inform contact directly by phone.",
   }));
 
   const incident = await V4SosIncident.create({

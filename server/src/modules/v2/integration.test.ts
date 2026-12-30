@@ -841,3 +841,30 @@ describe("V2 Consumer DB + HTTP integration", () => {
     expect(tokenRow?.customerId.toString()).toBe(otherCust.userId);
   });
 });
+
+it("authenticates a rider and returns the persisted profile only on the rider host", async () => {
+  const host = "localhost:5175";
+  const phone = "9876543210";
+  await request(app).post("/api/v2/rider/auth/request-otp")
+    .set("Host", host).send({ phone }).expect(200);
+  const otp = notifications.messages[0]?.body.match(/\b[0-9]{6}\b/)?.[0];
+  expect(otp).toBeDefined();
+  const login = await request(app).post("/api/v2/rider/auth/verify-otp")
+    .set("Host", host).send({ phone, otp }).expect(200);
+  expect(typeof login.body.data.accessToken).toBe("string");
+  const bearer = `Bearer ${login.body.data.accessToken}`;
+  const profile = await request(app).get("/api/v2/rider/me")
+    .set("Host", host).set("Authorization", bearer).expect(200);
+  expect(profile.body.data).toEqual(login.body.data.rider);
+  expect(profile.body.data.status).toBe("pending");
+  const refresh = () => request(app).post("/api/v2/rider/auth/refresh")
+    .set("Host", host).set("Cookie", extractRefreshCookie(login));
+  const attempts = await Promise.all([refresh(), refresh()]);
+  expect(attempts.map(res => res.status).sort()).toEqual([200, 401]);
+  const renewed = attempts.find(res => res.status === 200)!;
+  expect(typeof renewed.body.data.accessToken).toBe("string");
+  await request(app).get("/api/v2/rider/me").set("Host", host)
+    .set("Authorization", `Bearer ${renewed.body.data.accessToken}`).expect(200);
+  await request(app).get("/api/v2/rider/me").set("Host", CUSTOMER_HOST)
+    .set("Authorization", bearer).expect(403);
+}, 20000);

@@ -1,3 +1,4 @@
+import {careRoutes} from "../../v3/foundation/care-routes";
 import { Router, type Request, type Response } from "express";
 import {
   CUSTOMER_REFRESH_COOKIE,
@@ -181,6 +182,7 @@ function parseStoresQuery(query: Record<string, unknown>): unknown {
 
 export function createCustomerRoutes(): Router {
   const router = Router();
+  router.use("/healthcare/v3",careRoutes("patient"));
 
   // ─── Auth (unauthenticated by design) ──────────────────────────────────────
 

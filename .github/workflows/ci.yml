@@ -2,12 +2,12 @@ name: Amicure Pharma CI
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
-    branches: [main]
+    branches: [master]
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: '22'
 
 jobs:
   build-and-test:
@@ -39,6 +39,9 @@ jobs:
 
       - name: Run brand check
         run: npm run check-brand
+
+      - name: Check portal boundaries
+        run: npm run check:boundaries
 
       - name: Lint
         run: npm run lint

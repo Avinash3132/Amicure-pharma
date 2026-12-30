@@ -1,0 +1,19 @@
+# Emergency and Community operations
+
+The shared operations contract is **amicure.community/4.0**. The older consumer contract descriptor remains available for compatibility. Authenticated status under each portal's V4 facade identifies the operations contract. Customer consent binds the patient, order, grantee, permitted fields, purpose-specific workflow and expiry. There is no general-purpose health record read for admins or riders.
+
+| Facade | Commands and authority |
+| --- | --- |
+| Private admin | Partners and independent verification, zones, rollout settings, SOS leg assignment, donation assignment, exceptions, AYUSH publication, metadata-only claims, scoped case history and pilot metrics. Permissions are community.dispatch, community.partners, community.rollout, community.claims and community.privacy. |
+| Pharmacist | Store-bound work-items, donation-reviews, ayush, evidence-requests. The backend checks the current credential, active account and timed claim. The V2 prescription service owns signing and packing. |
+| Customer | Existing V4 intake plus evidence-grants, evidence-revocations, community-pickups, visit-referrals and refill-reviews. New consent commands require a live V2 session. The training adapters retain their own IDs. |
+| Rider | Assigned logistics and existing task transitions. Lab pickup stays closed until trusted lab qualification is implemented. One covered package can become ready. Multiple packages without leg evidence remain held. |
+| Partner simulator | Private POST endpoints under /api/partners/v4 for events, visit-prescription, passport, evidence and handover-proof. The environment must be local, the peer must be on the admin network allowlist, and browser cookies/origins are rejected. |
+
+For a non-browser simulator set COMMUNITY_SIMULATOR_KEYS to a server-only JSON map of verified partner IDs to independent random keys of at least 32 characters. Sign the millisecond timestamp, a dot, the router-relative path, a newline and the exact JSON bytes with HMAC-SHA256. Send the lowercase hex digest in X-Community-Signature, plus X-Community-Time and X-Community-Partner. Only messages within two minutes are eligible. Set a separate COMMUNITY_PROOF_KEY for the governed collection simulator. Never commit keys.
+
+For example, an assigned pharmacist posts to /api/v2/pharmacist/v4/donation-reviews/CASE_ID/claim with a new Idempotency-Key and body `{"expectedRevision":1,"reason":"Inspect assigned pack"}`. Keep that key on a retry. A different payload or stale revision returns a conflict. Each committed admin/pharmacist command writes its receipt, audit and metadata event in one Mongo transaction. The outbox dispatchOne function supports a bounded lease, four attempts and an idempotent transport. No production transport is registered. Portals poll the authoritative snapshots. A recipient receives eventId, schemaVersion, type, entityId, revision and occurredAt only.
+
+For a development replica set, preview with npm run migrate and apply with npm run migrate -- --apply. The additive migration is 2026-12-28-community-v4. Under NODE_ENV=development, opt into COMMUNITY_V4_MODE=local_simulation. Use admin:health-access to provision individual capabilities. Disable a zone's intake first, reconcile active custody, grants and exceptions, then remove the global mode. Preserve the audit and outbox on rollback. Never release a held package or restock it solely because a flag changed.
+
+Production and external sandbox activation remain closed. The build has no verified EMS, lab, insurer or NGO transport. Automated travel-time ranking and expiring doctor offers, universal consumer rollout enforcement, evidence of live arrival performance, and a deployed outbox worker remain open. UI and integration checks use synthetic cases. No live dispatch or clinical pilot is authorized by these checks.

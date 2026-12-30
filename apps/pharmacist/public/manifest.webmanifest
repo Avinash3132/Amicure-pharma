@@ -1,0 +1,16 @@
+{
+  "name": "Amicure Pharma \u2014 Pharmacy Workspace",
+  "short_name": "Amicure Pharmacy",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F5E8",
+  "theme_color": "#1B5E3B",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "768x768",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

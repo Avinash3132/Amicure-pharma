@@ -65,21 +65,13 @@ describe("authentication", () => {
     expect(response.body.error.requestId).toBeTruthy();
   });
 
-  it("accepts a matching portal token", async () => {
-    // Customer `/me` is the DB-backed profile in Phase 3, so the isolation echo is probed on a
-    // portal still on the frozen contract.
+  it("rejects a customer token on the rider profile", async () => {
     const response = await request(buildApp())
-      .get("/api/v2/pharmacist/me")
-      .set("Host", "localhost:5174")
-      .set("Authorization", `Bearer ${tokenFor("pharmacist", "pharmacist")}`)
-      .expect(200);
-
-    expect(response.body).toMatchObject({
-      portal: "pharmacist",
-      userId: USER_ID,
-      role: "pharmacist",
-      sessionId: "session-1",
-    });
+      .get("/api/v2/rider/me")
+      .set("Host", "localhost:5175")
+      .set("Authorization", `Bearer ${tokenFor("customer", "customer")}`)
+      .expect(401);
+    expect(response.body.error.code).toBe("UNAUTHENTICATED");
   });
 
   it("rejects a token minted for another portal", async () => {
@@ -139,5 +131,22 @@ describe("isolation matrix", () => {
       .expect(404);
 
     expect(response.body.error.code).toBe("NOT_FOUND");
+  });
+});
+
+describe("dedicated portal handlers", () => {
+  it.each([
+    ["pharmacist", "localhost:5174", "request-otp"],
+    ["admin", "localhost:5176", "login"],
+  ])("mounts the %s login validator on its own host", async (mode, host, action) => {
+    process.env.PORTAL_MODE = mode;
+    const res = await request(buildApp())
+      .post(`/api/v2/${mode}/auth/${action}`)
+      .set("Host", host)
+      .set("Origin", `http://${host}`)
+      .send({});
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(res.status).toBeLessThan(500);
   });
 });

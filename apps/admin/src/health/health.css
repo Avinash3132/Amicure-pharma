@@ -1,0 +1,140 @@
+.health {
+  max-width: 90rem;
+}
+.health-banner {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-left: 3px solid var(--green);
+  background: var(--soft);
+  color: var(--text);
+}
+.health-tabs,
+.health-toolbar,
+.health-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.health-tabs {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.2rem;
+  gap: 0;
+}
+.health-tabs button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  font: inherit;
+  background: transparent;
+  color: var(--text);
+  padding: 0.85rem 1rem;
+}
+.health-tabs button[aria-pressed="true"] {
+  border-color: var(--green);
+  font-weight: 700;
+  color: var(--green);
+}
+.health-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0;
+}
+.health-card,
+.health-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.1rem;
+}
+.health-card {
+  display: grid;
+  gap: 0.2rem;
+}
+.health-card strong {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+.health-panel {
+  margin: 0 0 1rem;
+  min-width: 0;
+}
+.health-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.health-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.health-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
+}
+.health .field,
+.health-actions {
+  margin: 0.7rem 0;
+}
+.health-row,
+.health-detail summary {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding: 0.9rem 0;
+}
+.health-row > div:first-child,
+.health-detail summary strong {
+  flex: 1 1 12rem;
+}
+.health-row p,
+.health-body p {
+  margin: 0.25rem 0;
+}
+.health-body {
+  padding: 0 0 1rem;
+}
+.health dl > div {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.health dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.health table {
+  width: 100%;
+  font-size: 0.9rem;
+  border-collapse: collapse;
+}
+.health th,
+.health td {
+  text-align: left;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.health-panel summary:focus-visible,
+.health-tabs button:focus-visible {
+  outline: 2px solid var(--green);
+}
+@media (max-width: 800px) {
+  .health-columns {
+    grid-template-columns: 1fr;
+  }
+  .health-panel table {
+    table-layout: fixed;
+  }
+  .health-tabs button {
+    padding: 0.7rem;
+  }
+  .health-form {
+    grid-template-columns: 1fr;
+  }
+}

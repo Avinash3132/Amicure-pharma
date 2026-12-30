@@ -1,0 +1,132 @@
+.clinical {
+  max-width: 78rem;
+  margin: 0 auto;
+}
+.clinical-tabs,
+.clinical-actions,
+.clinical-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.clinical-tabs {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.2rem;
+}
+.clinical-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 0.8rem;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+}
+.clinical-tabs a.active {
+  border-color: var(--green);
+  font-weight: 650;
+  color: var(--green);
+}
+.clinical-banner {
+  background: var(--soft);
+  border-left: 3px solid var(--green);
+  padding: 0.9rem 1rem;
+  margin: 1rem 0;
+  line-height: 1.55;
+}
+.clinical-banner strong {
+  margin-right: 0.5rem;
+}
+.clinical-toolbar {
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.clinical-toolbar span {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+.clinical h2 small {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: 5px;
+  background: var(--soft);
+}
+.clinical-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding: 1rem 0;
+}
+.clinical-row p {
+  margin: 0.25rem 0 0;
+}
+.clinical-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 1rem;
+  align-items: start;
+}
+.clinical .panel {
+  padding: 1.35rem;
+  margin: 0 0 1rem;
+}
+.clinical .field,
+.clinical .checkbox,
+.clinical details,
+.clinical-actions {
+  margin: 0.8rem 0;
+}
+.training-document {
+  background: #fffcf3;
+  color: #28372d;
+  border: 1px solid #d8d2bb;
+  border-radius: 4px;
+  padding: 1.35rem;
+  box-shadow: 0 3px 8px #443e2210;
+}
+.training-document h3 {
+  margin: 0.8rem 0;
+  font-family: Georgia, serif;
+}
+.clinical pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+.clinical-messages {
+  list-style: none;
+  padding: 0;
+}
+.clinical-messages li {
+  border-left: 2px solid var(--border);
+  padding-left: 1rem;
+  margin: 1rem 0;
+}
+.clinical-messages p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+@media (max-width: 850px) {
+  .clinical-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 570px) {
+  .clinical-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .clinical-row button {
+    grid-column: 1/-1;
+  }
+  .clinical-tabs {
+    gap: 0;
+  }
+}
+.clinical .panel {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+}

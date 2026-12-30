@@ -1,3 +1,5 @@
+import {COMMUNITY_V4} from "@amicure/shared";
+import {isV4CommunityEnabled} from "./v4-tasks.service";
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
 import { CUSTOMER_REFRESH_COOKIE_OPTIONS, PortalError } from "@amicure/shared";
@@ -461,13 +463,14 @@ export function createRiderRoutes(): Router {
     }
   );
 
+  router.get("/v4/status",requireApprovedRider,(_req,res)=>res.json({contract:COMMUNITY_V4,mode:isV4CommunityEnabled()?"local_simulation":"disabled",permissions:["assigned-logistics"]}));
   // V4 Delegated Community & Lab Logistics Tasks (disabled by default via FLAG_V4_COMMUNITY_TASKS)
   router.get(
     "/v4/tasks",
     requireApprovedRider,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const labQualified = req.headers["x-rider-lab-qualified"] === "true";
+        const labQualified = false /* Lab certification must come from a verified partner registry. */;
         const tasks = await listV4Tasks(req.portalIdentity!.userId, labQualified);
         res.json({ ok: true, data: { tasks } });
       } catch (err) {
@@ -481,7 +484,7 @@ export function createRiderRoutes(): Router {
     requireApprovedRider,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const labQualified = req.headers["x-rider-lab-qualified"] === "true";
+        const labQualified = false /* Lab certification must come from a verified partner registry. */;
         const task = await getV4TaskById(req.portalIdentity!.userId, req.params.id, labQualified);
         res.json({ ok: true, data: task });
       } catch (err) {

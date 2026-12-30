@@ -81,7 +81,7 @@ const V4LogisticsTaskSchema = new Schema<IV4LogisticsTask>(
     sealIntact: { type: Boolean, default: true, required: true },
     idempotencyKeys: { type: [String], default: [] },
   },
-  { timestamps: true }
+  { timestamps: true,optimisticConcurrency:true }
 );
 
 export const V4LogisticsTask =
@@ -119,7 +119,7 @@ export function toV4TaskDto(t: IV4LogisticsTask) {
 }
 
 export function isV4CommunityEnabled(): boolean {
-  return process.env.FLAG_V4_COMMUNITY_TASKS === "true";
+  return ["development","test"].includes(process.env.NODE_ENV??"") && process.env.FLAG_V4_COMMUNITY_TASKS === "true";
 }
 
 export async function listV4Tasks(riderId: string, labQualified = false) {
@@ -182,9 +182,11 @@ export async function transitionV4Task(
   if (!task) {
     throw new PortalError("NOT_FOUND", "Task not found.");
   }
-  if (task.idempotencyKeys.includes(input.idempotencyKey)) {
+  const receipt=hashProof(JSON.stringify([riderId,action,input]));
+  if (task.idempotencyKeys.includes(receipt)) {
     return toV4TaskDto(task);
   }
+  if(task.idempotencyKeys.includes(hashProof(riderId+":"+input.idempotencyKey)))throw new PortalError("CONFLICT","Key belongs to a different command.");
   if (task.revision !== input.expectedRevision) {
     throw new PortalError("VERSION_CONFLICT", "Task state changed. Refreshing latest state.");
   }
@@ -250,7 +252,7 @@ export async function transitionV4Task(
   }
 
   task.revision += 1;
-  task.idempotencyKeys.push(input.idempotencyKey);
+  task.idempotencyKeys.push(receipt,hashProof(riderId+":"+input.idempotencyKey));
   await task.save();
 
   await recordAudit({

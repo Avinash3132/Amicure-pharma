@@ -56,6 +56,7 @@ export const V4DonationStatusSchema = z.enum([
   "REJECTED",
   "PICKUP_SCHEDULED",
   "PICKED_UP",
+  "RECEIVED",
   "QUARANTINE_CHECK",
   "ACCEPTED",
 ]);

@@ -1,3 +1,4 @@
+import {Work} from "../../../v4/models";
 import { createHash, randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import {
@@ -170,7 +171,7 @@ export async function bookV4Visit(
 
   // Atomic slot claim so concurrent race allows strictly one winner.
   const claimedSlot = await V4VisitSlot.findOneAndUpdate(
-    { _id: input.slotId, bookedCount: { $lt: 1 } },
+    { _id: input.slotId,doctorId:input.doctorId,mode:input.mode,zonePinCode:input.zonePinCode,$expr:{$lt:["$bookedCount","$capacity"]} },
     { $inc: { bookedCount: 1, revision: 1 } },
     { new: true },
   );
@@ -628,6 +629,7 @@ export async function scheduleV4DonationPickup(
   input: V4ScheduleDonationPickupInput,
 ) {
   requireV4Flag("FLAG_V4_DONATIONS");
+  if(await Work.exists({kind:"donation-reviews",source:donationId}))throw new PortalError("CONFLICT","Use the authorized community pickup command with the assigned NGO.");
   if (!mongoose.isValidObjectId(donationId)) throw new PortalError("NOT_FOUND", "Donation not found.");
   const doc = await V4Donation.findOne({ _id: donationId, patientId });
   if (!doc) throw new PortalError("NOT_FOUND", "Donation not found.");
